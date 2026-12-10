@@ -1,0 +1,965 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% with mesajlar = get_flashed_messages(with_categories=true) %}
+    {% for kategori, mesaj in mesajlar %}
+        <div class="alert alert-{{ kategori }} alert-dismissible fade show"
+             role="alert">
+            {{ mesaj }}
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Kapat"></button>
+        </div>
+    {% endfor %}
+{% endwith %}
+    <title>Akademik360 | Yönetici Paneli</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark px-4">
+    <span class="navbar-brand fw-bold">Akademik360 Yönetim</span>
+
+    <form method="POST" action="{{ url_for('cikis') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-light btn-sm">
+            Çıkış Yap
+        </button>
+    </form>
+</nav>
+
+<main class="container py-5">
+
+    <h2 class="mb-2">Yönetici Paneli</h2>
+    <p class="text-muted">Üniversitenin akademik yönetim ve analiz işlemlerini takip edin.</p>
+
+    <!-- Genel İstatistikler -->
+    <div class="row g-3 mt-3 mb-5">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Toplam Kullanıcı</h6>
+                    <h3>{{ kullanici_sayisi }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Öğrenci Sayısı</h6>
+                    <h3>{{ ogrenci_sayisi }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Akademisyen Sayısı</h6>
+                    <h3>{{ akademisyen_sayisi }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Ders Sayısı</h6>
+                    <h3>{{ ders_sayisi }}</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+<!-- Yeni Kullanıcı Oluşturma -->
+<section class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Yeni Kullanıcı Oluştur</h5>
+
+        <form method="POST" action="{{ url_for('kullanici_ekle') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Kullanıcı Adı</label>
+                    <input type="text"
+                           name="kullanici_adi"
+                           class="form-control"
+                           maxlength="50"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">E-posta</label>
+                    <input type="email"
+                           name="eposta"
+                           class="form-control"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Şifre</label>
+                    <input type="password"
+                           name="sifre"
+                           class="form-control"
+                           minlength="8"
+                           required>
+                    <small class="text-muted">En az 8 karakter olmalıdır.</small>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Kullanıcı Rolü</label>
+                    <select name="rol_id" class="form-select" required>
+                        <option value="">Rol seçiniz</option>
+                        <option value="1">Öğrenci</option>
+                        <option value="2">Akademisyen</option>
+                        <option value="3">Yönetici</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        Kullanıcı Oluştur
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Öğrenci Profili Oluşturma -->
+<section class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Öğrenci Profili Oluştur</h5>
+
+        <form method="POST"
+              action="{{ url_for('ogrenci_profili_ekle') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Öğrenci Hesabı</label>
+                    <select name="kullanici_id"
+                            class="form-select" required>
+                        <option value="">Öğrenci seçiniz</option>
+                        {% for ogrenci in profilsiz_ogrenciler %}
+                        <option value="{{ ogrenci.KullaniciID }}">
+                            {{ ogrenci.KullaniciAdi }} - {{ ogrenci.Eposta }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Öğrenci Numarası</label>
+                    <input type="text" name="ogrenci_no"
+                           class="form-control" maxlength="20" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Bölüm</label>
+                    <select name="bolum_id" class="form-select" required>
+                        <option value="">Bölüm seçiniz</option>
+                        {% for bolum in bolumler %}
+                        <option value="{{ bolum.BolumID }}">
+                            {{ bolum.BolumAdi }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Kayıt Tarihi</label>
+                    <input type="date" name="kayit_tarihi"
+                           class="form-control" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Sınıf</label>
+                    <select name="sinif" class="form-select" required>
+                        <option value="">Sınıf seçiniz</option>
+                        {% for sinif in range(1, 9) %}
+                        <option value="{{ sinif }}">{{ sinif }}. Sınıf</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">GANO</label>
+                    <input type="number" name="gano"
+                           class="form-control"
+                           min="0" max="4" step="0.01"
+                           value="0.00" required>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        Öğrenci Profili Oluştur
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Akademisyen Profili Oluşturma -->
+<section class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Akademisyen Profili Oluştur</h5>
+
+        <form method="POST"
+              action="{{ url_for('akademisyen_profili_ekle') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Akademisyen Hesabı</label>
+                    <select name="kullanici_id"
+                            class="form-select" required>
+                        <option value="">Akademisyen seçiniz</option>
+                        {% for akademisyen in profilsiz_akademisyenler %}
+                        <option value="{{ akademisyen.KullaniciID }}">
+                            {{ akademisyen.KullaniciAdi }} - {{ akademisyen.Eposta }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Sicil Numarası</label>
+                    <input type="text"
+                           name="sicil_no"
+                           class="form-control"
+                           maxlength="20"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Bölüm</label>
+                    <select name="bolum_id"
+                            class="form-select" required>
+                        <option value="">Bölüm seçiniz</option>
+                        {% for bolum in bolumler %}
+                        <option value="{{ bolum.BolumID }}">
+                            {{ bolum.BolumAdi }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Unvan</label>
+                    <select name="unvan"
+                            class="form-select" required>
+                        <option value="">Unvan seçiniz</option>
+                        <option value="Prof. Dr.">Prof. Dr.</option>
+                        <option value="Doç. Dr.">Doç. Dr.</option>
+                        <option value="Dr. Öğr. Üyesi">Dr. Öğr. Üyesi</option>
+                        <option value="Öğr. Gör.">Öğr. Gör.</option>
+                        <option value="Arş. Gör.">Arş. Gör.</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">İşe Başlama Tarihi</label>
+                    <input type="date"
+                           name="ise_baslama_tarihi"
+                           class="form-control">
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        Akademisyen Profili Oluştur
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Kullanıcı Yönetimi -->
+<section class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Kullanıcı Yönetimi</h5>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Kullanıcı Adı</th>
+                        <th>E-posta</th>
+                        <th>Hesap Durumu</th>
+                        <th>İşlem</th>
+                        <th>Oluşturulma Tarihi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for kullanici in kullanicilar %}
+                    <tr>
+                        <td>{{ kullanici.KullaniciID }}</td>
+                        <td>{{ kullanici.KullaniciAdi }}</td>
+                        <td>{{ kullanici.Eposta }}</td>
+
+                        <td>
+                            {% if kullanici.AktifMi %}
+                                <span class="badge bg-success">Aktif</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Pasif</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if kullanici.KullaniciID != session.get('kullanici_id') %}
+                                <form method="POST"
+                                      action="{{ url_for('kullanici_durum_degistir', kullanici_id=kullanici.KullaniciID) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    {% if kullanici.AktifMi %}
+                                        <button type="submit" class="btn btn-warning btn-sm">
+                                            Pasif Yap
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-success btn-sm">
+                                            Aktif Yap
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            {% else %}
+                                <span class="text-muted">Kendi hesabınız</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ kullanici.OlusturmaTarihi }}</td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            Kullanıcı bulunamadı.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+    <!-- Öğrenci Yönetimi -->
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Öğrenci Yönetimi</h5>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Öğrenci No</th>
+                            <th>Kullanıcı Adı</th>
+                            <th>Bölüm</th>
+                            <th>Sınıf</th>
+                            <th>GANO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ogrenci in ogrenciler %}
+                        <tr>
+                            <td>{{ ogrenci.OgrenciNo }}</td>
+                            <td>{{ ogrenci.KullaniciAdi }}</td>
+                            <td>{{ ogrenci.BolumAdi }}</td>
+                            <td>{{ ogrenci.Sinif }}</td>
+                            <td>{{ ogrenci.GANO }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">Öğrenci bulunamadı.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Akademisyen Yönetimi -->
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Akademisyen Yönetimi</h5>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Sicil No</th>
+                            <th>Kullanıcı Adı</th>
+                            <th>Unvan</th>
+                            <th>Bölüm</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for akademisyen in akademisyenler %}
+                        <tr>
+                            <td>{{ akademisyen.SicilNo }}</td>
+                            <td>{{ akademisyen.KullaniciAdi }}</td>
+                            <td>{{ akademisyen.Unvan }}</td>
+                            <td>{{ akademisyen.BolumAdi }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">Akademisyen bulunamadı.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ders Yönetimi -->
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Ders Yönetimi</h5>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Ders Kodu</th>
+                            <th>Ders Adı</th>
+                            <th>AKTS</th>
+                            <th>Teorik Saat</th>
+                            <th>Uygulama Saat</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ders in dersler %}
+                        <tr>
+                            <td>{{ ders.DersKodu }}</td>
+                            <td>{{ ders.DersAdi }}</td>
+                            <td>{{ ders.AKTS }}</td>
+                            <td>{{ ders.TeorikSaat }}</td>
+                            <td>{{ ders.UygulamaSaat }}</td>
+
+<td>
+    <button type="button"
+            class="btn btn-sm btn-warning"
+            data-bs-toggle="collapse"
+            data-bs-target="#dersDuzenle{{ ders.DersID }}">
+        Güncelle
+    </button>
+
+    <form method="POST"
+          action="{{ url_for('ders_sil', ders_id=ders.DersID) }}"
+          class="d-inline"
+          onsubmit="return confirm('Bu dersi silmek istediğinizden emin misiniz?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <button type="submit" class="btn btn-sm btn-danger">
+            Sil
+        </button>
+    </form>
+</td>
+
+                        </tr>
+
+<tr>
+    <td colspan="6">
+        <div class="collapse" id="dersDuzenle{{ ders.DersID }}">
+            <div class="card card-body bg-light">
+                <h6 class="mb-3">Ders Bilgilerini Güncelle</h6>
+
+                <form method="POST"
+                      action="{{ url_for('ders_guncelle', ders_id=ders.DersID) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Ders Kodu</label>
+                            <input type="text" name="ders_kodu"
+                                   class="form-control"
+                                   value="{{ ders.DersKodu }}" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Ders Adı</label>
+                            <input type="text" name="ders_adi"
+                                   class="form-control"
+                                   value="{{ ders.DersAdi }}" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Bölüm</label>
+                            <select name="bolum_id" class="form-select" required>
+                                {% for bolum in bolumler %}
+                                <option value="{{ bolum.BolumID }}"
+                                    {% if bolum.BolumID == ders.BolumID %}selected{% endif %}>
+                                    {{ bolum.BolumAdi }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">AKTS</label>
+                            <input type="number" name="akts"
+                                   class="form-control"
+                                   value="{{ ders.AKTS }}" min="1" max="255" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Teorik Saat</label>
+                            <input type="number" name="teorik_saat"
+                                   class="form-control"
+                                   value="{{ ders.TeorikSaat }}" min="0" max="255" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Uygulama Saat</label>
+                            <input type="number" name="uygulama_saat"
+                                   class="form-control"
+                                   value="{{ ders.UygulamaSaat }}" min="0" max="255" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Açıklama</label>
+                            <input type="text" name="aciklama"
+                                   class="form-control"
+                                   value="{{ ders.Aciklama or '' }}">
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-success">
+                                Değişiklikleri Kaydet
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </td>
+</tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Ders bulunamadı.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+<section class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Ders Açılışı Oluştur</h5>
+    </div>
+
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('ders_acilisi_ekle') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+                <label class="form-label">Ders</label>
+                <select name="ders_id" class="form-select" required>
+                    <option value="">Ders seçiniz</option>
+                    {% for ders in dersler %}
+                    <option value="{{ ders.DersID }}">
+                        {{ ders.DersKodu }} - {{ ders.DersAdi }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Dönem</label>
+                <select name="donem_id" class="form-select" required>
+                    <option value="">Dönem seçiniz</option>
+                    {% for donem in donemler %}
+                    <option value="{{ donem.DonemID }}">
+                        {{ donem.AkademikYil }} - {{ donem.DonemAdi }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Akademisyen</label>
+                <select name="akademisyen_id" class="form-select" required>
+                    <option value="">Akademisyen seçiniz</option>
+                    {% for akademisyen in akademisyenler %}
+                    <option value="{{ akademisyen.AkademisyenID }}">
+                        {{ akademisyen.KullaniciAdi }} - {{ akademisyen.SicilNo }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Şube Kodu</label>
+                <input type="text" name="sube_kodu"
+                       class="form-control" maxlength="10"
+                       placeholder="Örn: A" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Kontenjan</label>
+                <input type="number" name="kontenjan"
+                       class="form-control" min="1" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Ders Açılışı Oluştur
+            </button>
+
+        </form>
+    </div>
+</section>
+
+<section class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Ders Açılışları Listesi</h5>
+    </div>
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered">
+                <thead>
+                    <tr>
+                        <th>Ders Kodu</th>
+                        <th>Ders Adı</th>
+                        <th>Akademik Yıl</th>
+                        <th>Dönem</th>
+                        <th>Akademisyen</th>
+                        <th>Şube</th>
+                        <th>Kontenjan</th>
+                        <th>Kayıtlı Öğrenci</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for acilis in ders_acilislari %}
+                    <tr>
+                        <td>{{ acilis.DersKodu }}</td>
+                        <td>{{ acilis.DersAdi }}</td>
+                        <td>{{ acilis.AkademikYil }}</td>
+                        <td>{{ acilis.DonemAdi }}</td>
+                        <td>{{ acilis.Akademisyen }}</td>
+                        <td>{{ acilis.SubeKodu }}</td>
+                        <td>{{ acilis.Kontenjan }}</td>
+                        <td>{{ acilis.KayitliOgrenciSayisi }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center">
+                            Henüz ders açılışı bulunmuyor.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Sınav Oluşturma -->
+<section class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Sınav Oluştur</h5>
+
+        <form method="POST" action="{{ url_for('sinav_ekle') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Ders ve Şube</label>
+                    <select name="ders_acilis_id" class="form-select" required>
+                        <option value="">Ders seçiniz</option>
+                        {% for ders in ders_acilislari %}
+                        <option value="{{ ders.DersAcilisID }}">
+                            {{ ders.DersKodu }} - {{ ders.DersAdi }}
+                            ({{ ders.SubeKodu }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Sınav Adı</label>
+                    <input type="text"
+                           name="sinav_adi"
+                           class="form-control"
+                           maxlength="50"
+                           placeholder="Örn: Vize Sınavı"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Sınav Türü</label>
+                    <select name="sinav_turu" class="form-select" required>
+                        <option value="">Tür seçiniz</option>
+                        <option value="Vize">Vize</option>
+                        <option value="Final">Final</option>
+                        <option value="Bütünleme">Bütünleme</option>
+                        <option value="Quiz">Quiz</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Sınav Tarihi</label>
+                    <input type="date"
+                           name="sinav_tarihi"
+                           class="form-control"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Etki Yüzdesi</label>
+                    <input type="number"
+                           name="etki_yuzdesi"
+                           class="form-control"
+                           min="0.01"
+                           max="100"
+                           step="0.01"
+                           placeholder="Örn: 40"
+                           required>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        Sınav Oluştur
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</section>
+
+    <!-- Dönem Yönetimi -->
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Akademik Dönemler</h5>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Akademik Yıl</th>
+                            <th>Dönem</th>
+                            <th>Başlangıç</th>
+                            <th>Bitiş</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for donem in donemler %}
+                        <tr>
+                            <td>{{ donem.AkademikYil }}</td>
+                            <td>{{ donem.DonemAdi }}</td>
+                            <td>{{ donem.BaslangicTarihi }}</td>
+                            <td>{{ donem.BitisTarihi }}</td>
+                            <td>
+                                {% if donem.AktifMi %}
+                                    <span class="badge bg-success">Aktif</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Pasif</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">Dönem bulunamadı.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+<!-- Yeni Ders Ekleme Formu -->
+<form method="POST" action="{{ url_for('ders_ekle') }}" class="mb-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h6 class="mb-3">Yeni Ders Ekle</h6>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Ders Kodu</label>
+            <input type="text" name="ders_kodu"
+                   class="form-control" maxlength="20" required>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Ders Adı</label>
+            <input type="text" name="ders_adi"
+                   class="form-control" maxlength="100" required>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Bölüm</label>
+            <select name="bolum_id" class="form-select" required>
+                <option value="">Bölüm seçiniz</option>
+                {% for bolum in bolumler %}
+                <option value="{{ bolum.BolumID }}">
+                    {{ bolum.BolumAdi }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">AKTS</label>
+            <input type="number" name="akts"
+                   class="form-control" min="1" max="255" required>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Teorik Saat</label>
+            <input type="number" name="teorik_saat"
+                   class="form-control" min="0" max="255" required>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Uygulama Saat</label>
+            <input type="number" name="uygulama_saat"
+                   class="form-control" min="0" max="255" required>
+        </div>
+
+        <div class="col-md-8">
+            <label class="form-label">Açıklama</label>
+            <input type="text" name="aciklama"
+                   class="form-control" maxlength="200">
+        </div>
+
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">
+                Ders Ekle
+            </button>
+        </div>
+    </div>
+</form>
+
+    <!-- Bölüm Başarı Raporu -->
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Bölüm Başarı Raporu</h5>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Bölüm</th>
+                            <th>Ders Kodu</th>
+                            <th>Ders Adı</th>
+                            <th>Öğrenci Sayısı</th>
+                            <th>Ortalama Puan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rapor in bolum_basari_raporu %}
+                        <tr>
+                            <td>{{ rapor.BolumAdi }}</td>
+                            <td>{{ rapor.DersKodu }}</td>
+                            <td>{{ rapor.DersAdi }}</td>
+                            <td>{{ rapor.OgrenciSayisi }}</td>
+                            <td>{{ rapor.OrtalamaPuan }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">
+                                Rapor verisi bulunamadı.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    <h5 class="mt-4">Ders Başarı Analizi</h5>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Ders ID</th>
+                <th>Ders Kodu</th>
+                <th>Ders Adı</th>
+                <th>Bölüm</th>
+                <th>Kayıtlı Öğrenci Sayısı</th>
+                <th>Not Ortalaması</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ders in ders_basari %}
+            <tr>
+                <td>{{ ders.DersID }}</td>
+                <td>{{ ders.DersKodu }}</td>
+                <td>{{ ders.DersAdi }}</td>
+                <td>{{ ders.BolumAdi }}</td>
+                <td>{{ ders.KayitliOgrenciSayisi }}</td>
+                <td>{{ ders.NotOrtalamasi }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">Ders başarı verisi bulunamadı.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<h5 class="mt-4">Bölüm Öğrenci İstatistikleri</h5>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Bölüm ID</th>
+                <th>Bölüm</th>
+                <th>Fakülte</th>
+                <th>Öğrenci Sayısı</th>
+                <th>Ortalama GANO</th>
+                <th>Aktif Sınıf Sayısı</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bolum in bolum_istatistikleri %}
+            <tr>
+                <td>{{ bolum.BolumID }}</td>
+                <td>{{ bolum.BolumAdi }}</td>
+                <td>{{ bolum.FakulteAdi }}</td>
+                <td>{{ bolum.OgrenciSayisi }}</td>
+                <td>{{ bolum.BolumGANOOrtalamasi }}</td>
+                <td>{{ bolum.AktifSinifSayisi }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">Bölüm istatistiği bulunamadı.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

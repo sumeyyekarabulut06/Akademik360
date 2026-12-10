@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% with mesajlar = get_flashed_messages(with_categories=true) %}
+    {% for kategori, mesaj in mesajlar %}
+        <div class="alert alert-{{ kategori }} alert-dismissible fade show"
+             role="alert">
+            {{ mesaj }}
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Kapat"></button>
+        </div>
+    {% endfor %}
+{% endwith %}
+    <title>Akademik360 | Öğrenci Paneli</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="bg-light">
+
+    <nav class="navbar navbar-dark bg-primary px-4">
+    <span class="navbar-brand fw-bold">Akademik360</span>
+
+    <form method="POST" action="{{ url_for('cikis') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-light btn-sm">
+            Çıkış Yap
+        </button>
+    </form>
+</nav>
+
+    <main class="container py-5">
+
+        <h2 class="mb-2">Öğrenci Paneli</h2>
+        <p class="text-muted">Akademik bilgilerinizi buradan takip edebilirsiniz.</p>
+
+        <!-- Öğrenci Bilgileri -->
+        {% if ogrenci %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h4 class="card-title mb-3">Öğrenci Bilgileri</h4>
+
+                <p><strong>Kullanıcı Adı:</strong> {{ ogrenci.KullaniciAdi }}</p>
+                <p><strong>Öğrenci Numarası:</strong> {{ ogrenci.OgrenciNo }}</p>
+                <p><strong>Fakülte:</strong> {{ ogrenci.FakulteAdi }}</p>
+                <p><strong>Bölüm:</strong> {{ ogrenci.BolumAdi }}</p>
+                <p><strong>Sınıf:</strong> {{ ogrenci.Sinif }}</p>
+                <p class="mb-0"><strong>GANO:</strong> {{ ogrenci.GANO }}</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-warning">
+            Öğrenci profil kaydı henüz bulunamadı.
+        </div>
+        {% endif %}
+
+
+        <!-- Sınav Notları -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h4 class="card-title mb-3">Notlarım</h4>
+
+                {% if notlar %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Ders Kodu</th>
+                                <th>Ders Adı</th>
+                                <th>Sınav</th>
+                                <th>Sınav Türü</th>
+                                <th>Puan</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for n in notlar %}
+                            <tr>
+                                <td>{{ n.DersKodu }}</td>
+                                <td>{{ n.DersAdi }}</td>
+                                <td>{{ n.SinavAdi }}</td>
+                                <td>{{ n.SinavTuru }}</td>
+                                <td>{{ n.Puan }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">
+                    Henüz görüntülenecek sınav notu bulunmuyor.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+
+        <!-- Devamsızlık Kayıtları -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h4 class="card-title mb-3">Devamsızlıklarım</h4>
+
+                {% if devamsizliklar %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Ders Kodu</th>
+                                <th>Ders Adı</th>
+                                <th>Tarih</th>
+                                <th>Ders Saati</th>
+                                <th>Durum</th>
+                                <th>Açıklama</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for d in devamsizliklar %}
+                            <tr>
+                                <td>{{ d.DersKodu }}</td>
+                                <td>{{ d.DersAdi }}</td>
+                                <td>{{ d.DevamsizGun.strftime('%d.%m.%Y') }}</td>
+                                <td>{{ d.DersSaati }}</td>
+                                <td>
+                                    {% if d.Durum == 'Devamsız' %}
+                                    <span class="badge bg-danger">{{ d.Durum }}</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">{{ d.Durum }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ d.Aciklama or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">
+                    Henüz görüntülenecek devamsızlık kaydı bulunmuyor.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+
+        <!-- Akademik Başarı -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h4 class="card-title mb-3">Akademik Başarı</h4>
+
+                {% if basari %}
+                <div class="row g-3">
+
+                    <div class="col-md-3 col-sm-6">
+                        <div class="border rounded p-3 h-100">
+                            <p class="text-muted mb-1">GANO</p>
+                            <h4 class="text-primary mb-0">
+                                {{ basari.GANO }}
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6">
+                        <div class="border rounded p-3 h-100">
+                            <p class="text-muted mb-1">Kayıtlı Ders Sayısı</p>
+                            <h4 class="mb-0">
+                                {{ basari.DersSayisi }}
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6">
+                        <div class="border rounded p-3 h-100">
+                            <p class="text-muted mb-1">Girilen Sınav Sayısı</p>
+                            <h4 class="mb-0">
+                                {{ basari.SinavSayisi }}
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6">
+                        <div class="border rounded p-3 h-100">
+                            <p class="text-muted mb-1">Sınav Puan Ortalaması</p>
+                            <h4 class="mb-0">
+                                {% if basari.SinavOrtalama is not none %}
+                                    {{ basari.SinavOrtalama }}
+                                {% else %}
+                                    Henüz yok
+                                {% endif %}
+                            </h4>
+                        </div>
+                    </div>
+
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">
+                    Akademik başarı bilgisi bulunamadı.
+                </p>
+                {% endif %}
+
+            </div>
+        </div>
+
+<!-- Açık Dersler -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Açık Dersler ve Ders Kaydı</h5>
+    </div>
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered">
+                <thead>
+                    <tr>
+                        <th>Ders Kodu</th>
+                        <th>Ders Adı</th>
+                        <th>AKTS</th>
+                        <th>Dönem</th>
+                        <th>Akademisyen</th>
+                        <th>Şube</th>
+                        <th>Kontenjan</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for ders in acik_dersler %}
+                    <tr>
+                        <td>{{ ders.DersKodu }}</td>
+                        <td>{{ ders.DersAdi }}</td>
+                        <td>{{ ders.AKTS }}</td>
+                        <td>{{ ders.AkademikYil }} {{ ders.DonemAdi }}</td>
+                        <td>{{ ders.Unvan }} {{ ders.Akademisyen }}</td>
+                        <td>{{ ders.SubeKodu }}</td>
+                        <td>
+                            {{ ders.KayitliOgrenciSayisi }}/{{ ders.Kontenjan }}
+                        </td>
+                        <td>
+                            {% if ders.KayitliOgrenciSayisi < ders.Kontenjan %}
+                            <form method="POST"
+                                  action="{{ url_for('ders_kaydi_yap', ders_acilis_id=ders.DersAcilisID) }}"
+                                  onsubmit="return confirm('Bu derse kayıt olmak istiyor musunuz?');">
+                                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    Derse Kayıt Ol
+                                </button>
+                            </form>
+                            {% else %}
+                            <button class="btn btn-sm btn-secondary" disabled>
+                                Kontenjan Dolu
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center">
+                            Şu anda kayıt olunabilecek açık ders bulunmuyor.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Kayıtlı Derslerim -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Kayıtlı Derslerim</h5>
+    </div>
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered">
+                <thead>
+                    <tr>
+                        <th>Ders Kodu</th>
+                        <th>Ders Adı</th>
+                        <th>AKTS</th>
+                        <th>Dönem</th>
+                        <th>Şube</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for ders in kayitli_dersler %}
+                    <tr>
+                        <td>{{ ders.DersKodu }}</td>
+                        <td>{{ ders.DersAdi }}</td>
+                        <td>{{ ders.AKTS }}</td>
+                        <td>{{ ders.AkademikYil }} {{ ders.DonemAdi }}</td>
+                        <td>{{ ders.SubeKodu }}</td>
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('ders_kaydi_sil', ders_kayit_id=ders.DersKayitID) }}"
+                                  onsubmit="return confirm('Bu dersten kaydınızı silmek istediğinize emin misiniz?');">
+                                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    Kaydı Sil
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            Henüz kayıtlı olduğunuz ders bulunmuyor.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+    </main>
+
+</body>
+</html>
