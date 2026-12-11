@@ -1,16 +1,16 @@
-# 4. Test Raporu
+﻿# 4. Test Raporu
 
 ## Test Stratejisi
 
-Akademik360 projesinde uygulamanın temel yapısını, Python kodlarının sözdizimini ve kod kalitesini doğrulamak amacıyla otomatik kontroller kullanılmaktadır.
+Akademik360 projesinde uygulamanın temel yapısını, Python kodlarının sözdizimini, kod kalitesini ve temel HTTP yanıtlarını doğrulamak amacıyla otomatik ve manuel kontroller kullanılmaktadır.
 
-Test stratejisi üç temel bölümden oluşmaktadır:
+Test stratejisi beş temel bölümden oluşmaktadır:
 
 1. **Proje yapısı testleri:** Gerekli dosya ve klasörlerin varlığı pytest ile kontrol edilir.
 2. **Sözdizimi kontrolü:** Python dosyaları compileall ile kontrol edilir.
 3. **Kod kalite kontrolü:** Ruff kullanılarak kritik kod hataları taranır.
-
-Ayrıca Flask test client kullanılarak `/health` uç noktasının HTTP yanıtı ve JSON çıktısı kontrol edilmiştir.
+4. **Uygulama testleri:** Flask test client kullanılarak ana sayfa ve `/health` uç noktası kontrol edilir.
+5. **Docker testleri:** Docker imajı oluşturulur, container başlatılır ve uygulamanın HTTP yanıtları kontrol edilir.
 
 ## Çalıştırma Komutları
 
@@ -28,7 +28,18 @@ ruff check src tests --select E9,F63,F7,F82
 
 # Otomatik testleri çalıştırma
 python -m pytest tests/ -v
-```
+
+# Docker imajını oluşturma
+docker build -t akademik360 .
+
+# Docker container başlatma
+docker run -d --name akademik360-test -p 5001:5000 -e SECRET_KEY=docker-test-secret akademik360
+
+# Docker container günlüklerini görüntüleme
+docker logs akademik360-test
+
+# Container sağlık kontrolü
+Invoke-RestMethod -Uri "http://127.0.0.1:5001/health"
 
 ## Test Sonuçları
 
@@ -41,40 +52,40 @@ Geliştirme sırasında gerçekleştirilen kontrollerin sonuçları:
 | Proje dosyalarının varlığı | Başarılı |
 | Gerekli klasörlerin varlığı | Başarılı |
 | Flask `/health` endpoint testi | HTTP 200 |
-| pytest | 2 test başarılı |
+| pytest | 4 test başarılı |
+| Docker imaj oluşturma | Başarılı |
+| Docker container başlatma | Başarılı |
+| Docker üzerinden `/health` kontrolü | Başarılı |
+| Docker üzerinden ana sayfa erişimi | Başarılı |
 
 ### pytest Çıktısı
 
 ```text
-collected 2 items
-
-tests/test_project.py::test_required_project_files_exist PASSED
-tests/test_project.py::test_required_directories_exist PASSED
-
-2 passed
-```
+4 passed
 
 ### Ruff Çıktısı
 
 ```text
 All checks passed!
-```
 
-### Sağlık Kontrolü Çıktısı
+### Flask Sağlık Kontrolü
 
 ```text
 Status: 200
 JSON: {'status': 'ok'}
-```
+
+### Docker Test Sonuçları
+
+Docker imajı başarıyla oluşturulmuş, container 5001 portunda çalıştırılmıştır. `/health` uç noktası HTTP 200 yanıtı vermiş ve ana sayfa tarayıcıdan açılmıştır.
 
 ## Bilinen Kısıtlar
 
-- Mevcut otomatik pytest testleri temel proje yapısını doğrulamaktadır; tüm iş kurallarını ve kullanıcı senaryolarını kapsamamaktadır.
-- Veritabanı entegrasyon testleri ayrı bir MySQL test ortamı gerektirmektedir.
-- Gerçek kullanıcı yükü altında performans testi henüz tamamlanmamıştır.
-- Canlı ortamda dağıtım ve uzaktan erişim testleri ayrıca gerçekleştirilmelidir.
-- Güvenlik ve yetkilendirme senaryolarının kapsamlı otomatik testleri geliştirmeye açıktır.
+- Otomatik testler temel proje yapısını ve bazı HTTP uç noktalarını kapsamaktadır.
+- Veritabanı entegrasyon testleri ayrı bir MySQL test ortamı gerektirir.
+- Docker testleri ana sayfa ve sağlık kontrolü ile sınırlıdır.
+- Performans ve canlı ortam testleri henüz yapılmamıştır.
+- Güvenlik ve yetkilendirme testlerinin kapsamı geliştirilebilir.
 
 ## Sonuç
 
-Projenin mevcut geliştirme aşamasında temel dosya yapısı, Python sözdizimi, kritik kod kalite kontrolleri ve sağlık kontrolü başarıyla doğrulanmıştır. Otomatik test kapsamının genişletilmesi ve canlı ortam testlerinin gerçekleştirilmesi sonraki aşamalardır.
+Temel dosya yapısı, Python sözdizimi, kod kalite kontrolleri, Flask sağlık kontrolü ve Docker üzerinde uygulamanın çalışması başarıyla doğrulanmıştır. Veritabanı entegrasyon testleri ve canlı dağıtım sonraki aşamalardır.
