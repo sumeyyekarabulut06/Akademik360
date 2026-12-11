@@ -27,7 +27,6 @@ def health_check():
 def bildirim_goster(mesaj, hedef, kategori="warning"):
     flash(mesaj, kategori)
     return redirect(url_for(hedef))
-app.logger.setLevel("INFO")
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
