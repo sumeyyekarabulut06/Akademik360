@@ -15,7 +15,11 @@ app = Flask(
 )
 
 app.config.from_object(Config)
-app.logger.info("SECRET_KEY tanımlı mı: %s", bool(app.config.get("SECRET_KEY")))
+app.logger.setLevel("INFO")
+app.logger.info(
+    "SECRET_KEY tanımlı mı: %s",
+    bool(app.config.get("SECRET_KEY"))
+)
 @app.route("/health", methods=["GET"])
 def health_check():
     return {"status": "ok"}, 200
