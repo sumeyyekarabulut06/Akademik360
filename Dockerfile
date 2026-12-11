@@ -1,4 +1,5 @@
-﻿FROM python:3.11-slim
+﻿
+FROM python:3.11-slim
 
 WORKDIR /app
 
@@ -12,4 +13,5 @@ COPY . .
 
 EXPOSE 5000
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "src.app:app"]
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-5000} src.app:app"]
+
