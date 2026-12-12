@@ -84,9 +84,9 @@ def ana_sayfa():
 
     # Ã–ÄŸrenci veya akademisyen profilinin varlÄ±ÄŸÄ±nÄ± kontrol et
     if rol == "Ogrenci":
-        tablo = "Ogrenciler"
+        tablo = "ogrenciler"
     elif rol == "Akademisyen":
-        tablo = "Akademisyenler"
+        tablo = "akademisyenler"
     else:
         session.clear()
         return redirect(url_for("ana_sayfa"))
@@ -159,8 +159,8 @@ def giris():
                 k.SifreHash,
                 k.AktifMi,
                 r.RolAdi
-            FROM Kullanicilar k
-            INNER JOIN Roller r ON k.RolID = r.RolID
+            FROM kullanicilar k
+            INNER JOIN roller r ON k.RolID = r.RolID
             WHERE k.Eposta = %s
         """, (eposta,))
 
@@ -249,12 +249,12 @@ def ogrenci_paneli():
                 o.GANO,
                 b.BolumAdi,
                 f.FakulteAdi
-            FROM Ogrenciler o
-            INNER JOIN Kullanicilar k
+            FROM ogrenciler o
+            INNER JOIN kullanicilar k
                 ON o.KullaniciID = k.KullaniciID
-            INNER JOIN Bolumler b
+            INNER JOIN bolumler b
                 ON o.BolumID = b.BolumID
-            INNER JOIN Fakulteler f
+            INNER JOIN fakulteler f
                 ON b.FakulteID = f.FakulteID
             WHERE o.KullaniciID = %s
         """, (session["kullanici_id"],))
@@ -276,14 +276,14 @@ def ogrenci_paneli():
                 s.SinavAdi,
                 s.SinavTuru,
                 n.Puan
-            FROM DersKayitlari dk
-            INNER JOIN DersAcilislari da
+            FROM derskayitlari dk
+            INNER JOIN dersacilislari da
                 ON dk.DersAcilisID = da.DersAcilisID
-            INNER JOIN Dersler d
+            INNER JOIN dersler d
                 ON da.DersID = d.DersID
-            INNER JOIN Notlar n
+            INNER JOIN notlar n
                 ON dk.DersKayitID = n.DersKayitID
-            INNER JOIN Sinavlar s
+            INNER JOIN sinavlar s
                 ON n.SinavID = s.SinavID
             WHERE dk.OgrenciID = %s
             ORDER BY d.DersAdi, s.SinavTarihi
@@ -300,12 +300,12 @@ def ogrenci_paneli():
                 dv.DersSaati,
                 dv.Durum,
                 dv.Aciklama
-            FROM DersKayitlari dk
-            INNER JOIN Devamsizliklar dv
+            FROM derskayitlari dk
+            INNER JOIN devamsizliklar dv
                 ON dk.DersKayitID = dv.DersKayitID
-            INNER JOIN DersAcilislari da
+            INNER JOIN dersacilislari da
                 ON dk.DersAcilisID = da.DersAcilisID
-            INNER JOIN Dersler d
+            INNER JOIN dersler d
                 ON da.DersID = d.DersID
             WHERE dk.OgrenciID = %s
             ORDER BY dv.DevamsizGun
@@ -320,10 +320,10 @@ def ogrenci_paneli():
                 COUNT(DISTINCT dk.DersKayitID) AS DersSayisi,
                 COUNT(DISTINCT n.NotID) AS SinavSayisi,
                 ROUND(AVG(n.Puan), 2) AS SinavOrtalama
-            FROM Ogrenciler o
-            LEFT JOIN DersKayitlari dk
+            FROM ogrenciler o
+            LEFT JOIN derskayitlari dk
                 ON o.OgrenciID = dk.OgrenciID
-            LEFT JOIN Notlar n
+            LEFT JOIN notlar n
                 ON dk.DersKayitID = n.DersKayitID
             WHERE o.OgrenciID = %s
             GROUP BY o.OgrenciID, o.GANO
@@ -346,24 +346,24 @@ def ogrenci_paneli():
                 da.Kontenjan,
                 (
                     SELECT COUNT(*)
-                    FROM DersKayitlari dk2
+                    FROM derskayitlari dk2
                     WHERE dk2.DersAcilisID = da.DersAcilisID
                       AND dk2.KayitDurumu = 'Aktif'
                 ) AS KayitliOgrenciSayisi
-            FROM DersAcilislari da
-            INNER JOIN Dersler d
+            FROM dersacilislari da
+            INNER JOIN dersler d
                 ON da.DersID = d.DersID
-            INNER JOIN Donemler dn
+            INNER JOIN donemler dn
                 ON da.DonemID = dn.DonemID
-            INNER JOIN Akademisyenler a
+            INNER JOIN akademisyenler a
                 ON da.AkademisyenID = a.AkademisyenID
-            INNER JOIN Kullanicilar k
+            INNER JOIN kullanicilar k
                 ON a.KullaniciID = k.KullaniciID
             WHERE dn.AktifMi = 1
               AND NOT EXISTS (
                     SELECT 1
-                    FROM DersKayitlari dk3
-                    INNER JOIN DersAcilislari da3
+                    FROM derskayitlari dk3
+                    INNER JOIN dersacilislari da3
                         ON dk3.DersAcilisID = da3.DersAcilisID
                     WHERE dk3.OgrenciID = %s
                       AND da3.DersID = da.DersID
@@ -385,12 +385,12 @@ def ogrenci_paneli():
                 dn.AkademikYil,
                 dn.DonemAdi,
                 da.SubeKodu
-            FROM DersKayitlari dk
-            INNER JOIN DersAcilislari da
+            FROM derskayitlari dk
+            INNER JOIN dersacilislari da
                 ON dk.DersAcilisID = da.DersAcilisID
-            INNER JOIN Dersler d
+            INNER JOIN dersler d
                 ON da.DersID = d.DersID
-            INNER JOIN Donemler dn
+            INNER JOIN donemler dn
                 ON da.DonemID = dn.DonemID
             WHERE dk.OgrenciID = %s
               AND dk.KayitDurumu = 'Aktif'
@@ -438,7 +438,7 @@ def ders_kaydi_yap(ders_acilis_id):
         # Ã–ÄŸrenci profilini bul ve iÅŸlemi sÄ±rala
         imlec.execute("""
             SELECT OgrenciID
-            FROM Ogrenciler
+            FROM ogrenciler
             WHERE KullaniciID = %s
             FOR UPDATE
         """, (session["kullanici_id"],))
@@ -462,8 +462,8 @@ def ders_kaydi_yap(ders_acilis_id):
                 da.DonemID,
                 da.Kontenjan,
                 dn.AktifMi
-            FROM DersAcilislari da
-            INNER JOIN Donemler dn
+            FROM dersacilislari da
+            INNER JOIN donemler dn
                 ON da.DonemID = dn.DonemID
             WHERE da.DersAcilisID = %s
             FOR UPDATE
@@ -481,7 +481,7 @@ def ders_kaydi_yap(ders_acilis_id):
         # AynÄ± ÅŸubede mevcut kayÄ±t kontrolÃ¼
         imlec.execute("""
             SELECT DersKayitID, KayitDurumu
-            FROM DersKayitlari
+            FROM derskayitlari
             WHERE OgrenciID = %s
               AND DersAcilisID = %s
             FOR UPDATE
@@ -499,8 +499,8 @@ def ders_kaydi_yap(ders_acilis_id):
         # AynÄ± dersin baÅŸka ÅŸubesine kayÄ±t kontrolÃ¼
         imlec.execute("""
             SELECT dk.DersKayitID
-            FROM DersKayitlari dk
-            INNER JOIN DersAcilislari da
+            FROM derskayitlari dk
+            INNER JOIN dersacilislari da
                 ON dk.DersAcilisID = da.DersAcilisID
             WHERE dk.OgrenciID = %s
               AND da.DersID = %s
@@ -528,7 +528,7 @@ def ders_kaydi_yap(ders_acilis_id):
         # Kontenjan kontrolÃ¼
         imlec.execute("""
             SELECT COUNT(*) AS KayitSayisi
-            FROM DersKayitlari
+            FROM derskayitlari
             WHERE DersAcilisID = %s
               AND KayitDurumu = 'Aktif'
         """, (ders_acilis_id,))
@@ -545,21 +545,21 @@ def ders_kaydi_yap(ders_acilis_id):
         # KayÄ±t oluÅŸtur veya eski kaydÄ± yeniden etkinleÅŸtir
         if eski_kayit:
             imlec.execute("""
-                UPDATE DersKayitlari
+                UPDATE derskayitlari
                 SET KayitDurumu = 'Aktif',
                     KayitTarihi = CURRENT_TIMESTAMP
                 WHERE DersKayitID = %s
             """, (eski_kayit["DersKayitID"],))
         else:
             imlec.execute("""
-                INSERT INTO DersKayitlari
+                INSERT INTO derskayitlari
                 (OgrenciID, DersAcilisID, KayitDurumu)
                 VALUES (%s, %s, 'Aktif')
             """, (ogrenci_id, ders_acilis_id))
 
         # KayÄ±tlÄ± Ã¶ÄŸrenci sayÄ±sÄ±nÄ± gÃ¼ncelle
         imlec.execute("""
-            UPDATE DersAcilislari
+            UPDATE dersacilislari
             SET KayitliOgrenciSayisi = %s
             WHERE DersAcilisID = %s
         """, (kayit_sayisi + 1, ders_acilis_id))
@@ -601,8 +601,8 @@ def ders_kaydi_sil(ders_kayit_id):
     try:
         imlec.execute("""
             SELECT dk.DersKayitID, dk.DersAcilisID
-            FROM DersKayitlari dk
-            INNER JOIN Ogrenciler o
+            FROM derskayitlari dk
+            INNER JOIN ogrenciler o
                 ON dk.OgrenciID = o.OgrenciID
             WHERE dk.DersKayitID = %s
               AND o.KullaniciID = %s
@@ -621,17 +621,17 @@ def ders_kaydi_sil(ders_kayit_id):
 
         # KaydÄ± iptal et
         imlec.execute("""
-            UPDATE DersKayitlari
+            UPDATE derskayitlari
             SET KayitDurumu = 'Iptal'
             WHERE DersKayitID = %s
         """, (ders_kayit_id,))
 
         # Kontenjan sayÄ±sÄ±nÄ± gÃ¼ncelle
         imlec.execute("""
-            UPDATE DersAcilislari
+            UPDATE dersacilislari
             SET KayitliOgrenciSayisi = (
                 SELECT COUNT(*)
-                FROM DersKayitlari
+                FROM derskayitlari
                 WHERE DersAcilisID = %s
                   AND KayitDurumu = 'Aktif'
             )
@@ -675,7 +675,7 @@ def akademisyen_paneli():
     try:
         imlec.execute("""
             SELECT AkademisyenID
-            FROM Akademisyenler
+            FROM akademisyenler
             WHERE KullaniciID = %s
         """, (session["kullanici_id"],))
 
@@ -705,10 +705,10 @@ def akademisyen_paneli():
 
                 imlec.execute("""
                     SELECT dk.DersKayitID
-                    FROM DersKayitlari dk
-                    INNER JOIN DersAcilislari da
+                    FROM derskayitlari dk
+                    INNER JOIN dersacilislari da
                         ON dk.DersAcilisID = da.DersAcilisID
-                    INNER JOIN Sinavlar s
+                    INNER JOIN sinavlar s
                         ON da.DersAcilisID = s.DersAcilisID
                     WHERE dk.DersKayitID = %s
                       AND s.SinavID = %s
@@ -725,7 +725,7 @@ def akademisyen_paneli():
                     )
 
                 imlec.execute("""
-                    INSERT INTO Notlar (DersKayitID, SinavID, Puan, Aciklama)
+                    INSERT INTO notlar (DersKayitID, SinavID, Puan, Aciklama)
                     VALUES (%s, %s, %s, %s)
                     ON DUPLICATE KEY UPDATE
                         Puan = VALUES(Puan),
@@ -758,10 +758,10 @@ def akademisyen_paneli():
                 a.SicilNo,
                 a.Unvan,
                 b.BolumAdi
-            FROM Akademisyenler a
-            INNER JOIN Kullanicilar k
+            FROM akademisyenler a
+            INNER JOIN kullanicilar k
                 ON a.KullaniciID = k.KullaniciID
-            INNER JOIN Bolumler b
+            INNER JOIN bolumler b
                 ON a.BolumID = b.BolumID
             WHERE a.KullaniciID = %s
         """, (session["kullanici_id"],))
@@ -780,12 +780,12 @@ def akademisyen_paneli():
                 COUNT(DISTINCT dk.DersKayitID) AS KayitliOgrenciSayisi,
                 dn.DonemAdi,
                 dn.AkademikYil
-            FROM DersAcilislari da
-            INNER JOIN Dersler d
+            FROM dersacilislari da
+            INNER JOIN dersler d
                 ON da.DersID = d.DersID
-            INNER JOIN Donemler dn
+            INNER JOIN donemler dn
                 ON da.DonemID = dn.DonemID
-            LEFT JOIN DersKayitlari dk
+            LEFT JOIN derskayitlari dk
                 ON da.DersAcilisID = dk.DersAcilisID
                 AND dk.KayitDurumu = 'Aktif'
             WHERE da.AkademisyenID = %s
@@ -807,14 +807,14 @@ def akademisyen_paneli():
                 k.KullaniciAdi,
                 o.Sinif,
                 o.GANO
-            FROM DersAcilislari da
-            INNER JOIN Dersler d
+            FROM dersacilislari da
+            INNER JOIN dersler d
                 ON da.DersID = d.DersID
-            INNER JOIN DersKayitlari dk
+            INNER JOIN derskayitlari dk
                 ON da.DersAcilisID = dk.DersAcilisID
-            INNER JOIN Ogrenciler o
+            INNER JOIN ogrenciler o
                 ON dk.OgrenciID = o.OgrenciID
-            INNER JOIN Kullanicilar k
+            INNER JOIN kullanicilar k
                 ON o.KullaniciID = k.KullaniciID
             WHERE da.AkademisyenID = %s
               AND dk.KayitDurumu = 'Aktif'
@@ -843,16 +843,16 @@ def akademisyen_paneli():
                 s.SinavID,
                 s.SinavAdi,
                 s.SinavTuru
-            FROM DersAcilislari da
-            INNER JOIN Dersler d
+            FROM dersacilislari da
+            INNER JOIN dersler d
                 ON da.DersID = d.DersID
-            INNER JOIN DersKayitlari dk
+            INNER JOIN derskayitlari dk
                 ON da.DersAcilisID = dk.DersAcilisID
-            INNER JOIN Ogrenciler o
+            INNER JOIN ogrenciler o
                 ON dk.OgrenciID = o.OgrenciID
-            INNER JOIN Kullanicilar k
+            INNER JOIN kullanicilar k
                 ON o.KullaniciID = k.KullaniciID
-            INNER JOIN Sinavlar s
+            INNER JOIN sinavlar s
                 ON da.DersAcilisID = s.DersAcilisID
             WHERE da.AkademisyenID = %s
               AND dk.KayitDurumu = 'Aktif'
@@ -872,18 +872,18 @@ def akademisyen_paneli():
                 s.SinavTuru,
                 s.SinavTarihi,
                 n.Puan
-            FROM Notlar n
-            INNER JOIN DersKayitlari dk
+            FROM notlar n
+            INNER JOIN derskayitlari dk
                 ON n.DersKayitID = dk.DersKayitID
-            INNER JOIN Ogrenciler o
+            INNER JOIN ogrenciler o
                 ON dk.OgrenciID = o.OgrenciID
-            INNER JOIN Kullanicilar k
+            INNER JOIN kullanicilar k
                 ON o.KullaniciID = k.KullaniciID
-            INNER JOIN Sinavlar s
+            INNER JOIN sinavlar s
                 ON n.SinavID = s.SinavID
-            INNER JOIN DersAcilislari da
+            INNER JOIN dersacilislari da
                 ON dk.DersAcilisID = da.DersAcilisID
-            INNER JOIN Dersler d
+            INNER JOIN dersler d
                 ON da.DersID = d.DersID
             WHERE da.AkademisyenID = %s
             ORDER BY d.DersAdi, o.OgrenciNo, s.SinavTarihi
@@ -980,7 +980,7 @@ def sinav_ekle():
     try:
         imlec.execute("""
             SELECT DersAcilisID
-            FROM DersAcilislari
+            FROM dersacilislari
             WHERE DersAcilisID = %s
         """, (ders_acilis_id,))
 
@@ -991,7 +991,7 @@ def sinav_ekle():
             )
 
         imlec.execute("""
-            INSERT INTO Sinavlar
+            INSERT INTO sinavlar
             (DersAcilisID, SinavAdi, SinavTuru,
              SinavTarihi, EtkiYuzdesi)
             VALUES (%s, %s, %s, %s, %s)
@@ -1043,7 +1043,7 @@ def admin_paneli():
                 Eposta,
                 AktifMi,
                 OlusturmaTarihi
-            FROM Kullanicilar
+            FROM kullanicilar
             ORDER BY KullaniciID
         """)
         kullanicilar = imlec.fetchall()
@@ -1056,10 +1056,10 @@ def admin_paneli():
                 b.BolumAdi,
                 o.Sinif,
                 o.GANO
-            FROM Ogrenciler o
-            INNER JOIN Kullanicilar k
+            FROM ogrenciler o
+            INNER JOIN kullanicilar k
                 ON o.KullaniciID = k.KullaniciID
-            INNER JOIN Bolumler b
+            INNER JOIN bolumler b
                 ON o.BolumID = b.BolumID
             ORDER BY o.OgrenciNo
         """)
@@ -1074,10 +1074,10 @@ def admin_paneli():
                 k.KullaniciAdi,
                 a.Unvan,
                 b.BolumAdi
-            FROM Akademisyenler a
-            INNER JOIN Kullanicilar k
+            FROM akademisyenler a
+            INNER JOIN kullanicilar k
                 ON a.KullaniciID = k.KullaniciID
-            INNER JOIN Bolumler b
+            INNER JOIN bolumler b
                 ON a.BolumID = b.BolumID
             ORDER BY a.SicilNo
         """)
@@ -1094,7 +1094,7 @@ def admin_paneli():
                 TeorikSaat,
                 UygulamaSaat,
                 Aciklama
-            FROM Dersler
+            FROM dersler
             ORDER BY DersKodu
         """)
         dersler = imlec.fetchall()
@@ -1108,7 +1108,7 @@ def admin_paneli():
                 BaslangicTarihi,
                 BitisTarihi,
                 AktifMi
-            FROM Donemler
+            FROM donemler
             ORDER BY BaslangicTarihi DESC
         """)
         donemler = imlec.fetchall()
@@ -1125,14 +1125,14 @@ def admin_paneli():
                 da.SubeKodu,
                 da.Kontenjan,
                 da.KayitliOgrenciSayisi
-            FROM DersAcilislari da
-            INNER JOIN Dersler d
+            FROM dersacilislari da
+            INNER JOIN dersler d
                 ON da.DersID = d.DersID
-            INNER JOIN Donemler dn
+            INNER JOIN donemler dn
                 ON da.DonemID = dn.DonemID
-            INNER JOIN Akademisyenler a
+            INNER JOIN akademisyenler a
                 ON da.AkademisyenID = a.AkademisyenID
-            INNER JOIN Kullanicilar k
+            INNER JOIN kullanicilar k
                 ON a.KullaniciID = k.KullaniciID
             ORDER BY dn.BaslangicTarihi DESC, d.DersKodu, da.SubeKodu
         """)
@@ -1141,14 +1141,14 @@ def admin_paneli():
         # Ders baÅŸarÄ± gÃ¶rÃ¼nÃ¼mÃ¼
         imlec.execute("""
             SELECT *
-            FROM vw_DersBasari
+            FROM vw_dersbasari
         """)
         ders_basari = imlec.fetchall()
 
         # BÃ¶lÃ¼m Ã¶ÄŸrenci istatistikleri gÃ¶rÃ¼nÃ¼mÃ¼
         imlec.execute("""
             SELECT *
-            FROM vw_BolumOgrenciIstatistik
+            FROM vw_bolumogrenciistatistik
         """)
         bolum_istatistikleri = imlec.fetchall()
 
@@ -1160,17 +1160,17 @@ def admin_paneli():
                 d.DersAdi,
                 COUNT(DISTINCT dk.DersKayitID) AS OgrenciSayisi,
                 ROUND(AVG(n.Puan), 2) AS OrtalamaPuan
-            FROM Bolumler b
-            INNER JOIN Dersler d
+            FROM bolumler b
+            INNER JOIN dersler d
                 ON b.BolumID = d.BolumID
-            INNER JOIN DersAcilislari da
+            INNER JOIN dersacilislari da
                 ON d.DersID = da.DersID
-            INNER JOIN Donemler dn
+            INNER JOIN donemler dn
                 ON da.DonemID = dn.DonemID
-            LEFT JOIN DersKayitlari dk
+            LEFT JOIN derskayitlari dk
                 ON da.DersAcilisID = dk.DersAcilisID
                 AND dk.KayitDurumu = 'Aktif'
-            LEFT JOIN Notlar n
+            LEFT JOIN notlar n
                 ON dk.DersKayitID = n.DersKayitID
             WHERE dn.AkademikYil = %s
               AND dn.DonemAdi = %s
@@ -1187,7 +1187,7 @@ def admin_paneli():
             SELECT
                 BolumID,
                 BolumAdi
-            FROM Bolumler
+            FROM bolumler
             ORDER BY BolumAdi
         """)
         bolumler = imlec.fetchall()
@@ -1198,8 +1198,8 @@ def admin_paneli():
                 k.KullaniciID,
                 k.KullaniciAdi,
                 k.Eposta
-            FROM Kullanicilar k
-            LEFT JOIN Ogrenciler o
+            FROM kullanicilar k
+            LEFT JOIN ogrenciler o
                 ON k.KullaniciID = o.KullaniciID
             WHERE k.RolID = 1
               AND k.AktifMi = 1
@@ -1214,8 +1214,8 @@ def admin_paneli():
                 k.KullaniciID,
                 k.KullaniciAdi,
                 k.Eposta
-            FROM Kullanicilar k
-            LEFT JOIN Akademisyenler a
+            FROM kullanicilar k
+            LEFT JOIN akademisyenler a
                 ON k.KullaniciID = a.KullaniciID
             WHERE k.RolID = 2
               AND k.AktifMi = 1
@@ -1297,7 +1297,7 @@ def ogrenci_profili_ekle():
     try:
         imlec.execute("""
             SELECT KullaniciID
-            FROM Kullanicilar
+            FROM kullanicilar
             WHERE KullaniciID = %s
               AND RolID = 1
               AND AktifMi = 1
@@ -1310,7 +1310,7 @@ def ogrenci_profili_ekle():
             )
 
         imlec.execute("""
-            INSERT INTO Ogrenciler
+            INSERT INTO ogrenciler
             (KullaniciID, BolumID, OgrenciNo,
              KayitTarihi, Sinif, GANO)
             VALUES (%s, %s, %s, %s, %s, %s)
@@ -1393,7 +1393,7 @@ def akademisyen_profili_ekle():
     try:
         imlec.execute("""
             SELECT KullaniciID
-            FROM Kullanicilar
+            FROM kullanicilar
             WHERE KullaniciID = %s
               AND RolID = 2
               AND AktifMi = 1
@@ -1406,7 +1406,7 @@ def akademisyen_profili_ekle():
             )
 
         imlec.execute("""
-            INSERT INTO Akademisyenler
+            INSERT INTO akademisyenler
             (KullaniciID, BolumID, SicilNo, Unvan, IseBaslamaTarihi)
             VALUES (%s, %s, %s, %s, %s)
         """, (
@@ -1464,7 +1464,7 @@ def kullanici_durum_degistir(kullanici_id):
 
     try:
         imlec.execute("""
-            UPDATE Kullanicilar
+            UPDATE kullanicilar
             SET AktifMi = CASE
                 WHEN AktifMi = 1 THEN 0
                 ELSE 1
@@ -1557,7 +1557,7 @@ def kullanici_ekle():
 
     try:
         imlec.execute("""
-            INSERT INTO Kullanicilar
+            INSERT INTO kullanicilar
             (RolID, KullaniciAdi, Eposta, SifreHash, AktifMi)
             VALUES (%s, %s, %s, %s, 1)
         """, (rol_id, kullanici_adi, eposta, sifre_hash))
@@ -1642,7 +1642,7 @@ def ders_ekle():
 
     try:
         imlec.execute("""
-            INSERT INTO Dersler
+            INSERT INTO dersler
             (BolumID, DersKodu, DersAdi, AKTS,
              TeorikSaat, UygulamaSaat, Aciklama)
             VALUES (%s, %s, %s, %s, %s, %s, %s)
@@ -1736,7 +1736,7 @@ def ders_guncelle(ders_id):
 
     try:
         imlec.execute(
-            "SELECT DersID FROM Dersler WHERE DersID = %s",
+            "SELECT DersID FROM dersler WHERE DersID = %s",
             (ders_id,)
         )
 
@@ -1747,7 +1747,7 @@ def ders_guncelle(ders_id):
             )
 
         imlec.execute("""
-            UPDATE Dersler
+            UPDATE dersler
             SET BolumID = %s,
                 DersKodu = %s,
                 DersAdi = %s,
@@ -1809,7 +1809,7 @@ def ders_sil(ders_id):
         # Dersin varlÄ±ÄŸÄ±nÄ± kontrol et
         imlec.execute("""
             SELECT DersID
-            FROM Dersler
+            FROM dersler
             WHERE DersID = %s
         """, (ders_id,))
 
@@ -1822,7 +1822,7 @@ def ders_sil(ders_id):
         # Derse ait aÃ§Ä±lmÄ±ÅŸ ders var mÄ±?
         imlec.execute("""
             SELECT COUNT(*)
-            FROM DersAcilislari
+            FROM dersacilislari
             WHERE DersID = %s
         """, (ders_id,))
 
@@ -1837,7 +1837,7 @@ def ders_sil(ders_id):
 
         # Ders aÃ§Ä±lÄ±ÅŸÄ± yoksa sil
         imlec.execute("""
-            DELETE FROM Dersler
+            DELETE FROM dersler
             WHERE DersID = %s
         """, (ders_id,))
 
@@ -1898,7 +1898,7 @@ def ders_acilisi_ekle():
 
     try:
         imlec.execute(
-            "SELECT DersID FROM Dersler WHERE DersID = %s",
+            "SELECT DersID FROM dersler WHERE DersID = %s",
             (ders_id,)
         )
 
@@ -1909,7 +1909,7 @@ def ders_acilisi_ekle():
             )
 
         imlec.execute(
-            "SELECT DonemID FROM Donemler WHERE DonemID = %s",
+            "SELECT DonemID FROM donemler WHERE DonemID = %s",
             (donem_id,)
         )
 
@@ -1920,7 +1920,7 @@ def ders_acilisi_ekle():
             )
 
         imlec.execute(
-            "SELECT AkademisyenID FROM Akademisyenler WHERE AkademisyenID = %s",
+            "SELECT AkademisyenID FROM akademisyenler WHERE AkademisyenID = %s",
             (akademisyen_id,)
         )
 
@@ -1931,7 +1931,7 @@ def ders_acilisi_ekle():
             )
 
         imlec.execute("""
-            INSERT INTO DersAcilislari
+            INSERT INTO dersacilislari
             (DersID, DonemID, AkademisyenID, SubeKodu,
              Kontenjan, KayitliOgrenciSayisi)
             VALUES (%s, %s, %s, %s, %s, 0)
