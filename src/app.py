@@ -30,7 +30,7 @@ def bildirim_goster(mesaj, hedef, kategori="warning"):
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["SESSION_COOKIE_SECURE"] = False  # Yerel HTTP geliÅŸtirme ortamÄ±
+app.config["SESSION_COOKIE_SECURE"] = False  # Yerel HTTP geliştirme ortamı
 app.config["PERMANENT_SESSION_LIFETIME"] = 1800
 
 csrf = CSRFProtect(app)
@@ -82,7 +82,7 @@ def ana_sayfa():
     if rol == "Admin":
         return redirect(url_for("admin_paneli"))
 
-    # Ã–ÄŸrenci veya akademisyen profilinin varlÄ±ÄŸÄ±nÄ± kontrol et
+    # Öğrenci veya akademisyen profilinin varlığını kontrol et
     if rol == "Ogrenci":
         tablo = "ogrenciler"
     elif rol == "Akademisyen":
@@ -96,7 +96,7 @@ def ana_sayfa():
     if baglanti is None:
         return render_template(
         "login.html",
-        hata="YÃ¶netici paneli yÃ¼klenemedi. VeritabanÄ±na baÄŸlanÄ±lamadÄ±."
+        hata="Yönetici paneli yüklenemedi. Veritabanına bağlanılamadı."
     ), 500
 
     imlec = baglanti.cursor(dictionary=True)
@@ -123,7 +123,7 @@ def ana_sayfa():
         app.logger.exception("Yönetici paneli veritabanı hatası")
         return render_template(
             "login.html",
-            hata="YÃ¶netici paneli yÃ¼klenirken bir veritabanÄ± hatasÄ± oluÅŸtu."
+            hata="Yönetici paneli yüklenirken bir veritabanı hatası oluştu."
         ), 500
 
     finally:
@@ -138,7 +138,7 @@ def giris():
     if not eposta or not sifre:
         return render_template(
             "login.html",
-            hata="E-posta ve ÅŸifre alanlarÄ± boÅŸ bÄ±rakÄ±lamaz."
+            hata="E-posta ve şifre alanları boş bırakılamaz."
         ), 400
 
     baglanti = veritabani_baglantisi()
@@ -146,7 +146,7 @@ def giris():
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. LÃ¼tfen tekrar deneyin."
+            hata="Veritabanına bağlanılamadı. Lütfen tekrar deneyin."
         ), 500
 
     imlec = baglanti.cursor(dictionary=True)
@@ -169,13 +169,13 @@ def giris():
         if kullanici is None:
             return render_template(
                 "login.html",
-                hata="E-posta veya ÅŸifre hatalÄ±. LÃ¼tfen bilgilerinizi kontrol edin."
+                hata="E-posta veya şifre hatalı. Lütfen bilgilerinizi kontrol edin."
             ), 401
 
         if kullanici["AktifMi"] != 1:
             return render_template(
                 "login.html",
-                hata="Bu hesap aktif deÄŸil. LÃ¼tfen yÃ¶neticiyle iletiÅŸime geÃ§in."
+                hata="Bu hesap aktif değil. Lütfen yöneticiyle iletişime geçin."
             ), 403
 
         try:
@@ -189,7 +189,7 @@ def giris():
         if not sifre_dogru:
             return render_template(
                 "login.html",
-                hata="E-posta veya ÅŸifre hatalÄ±. LÃ¼tfen bilgilerinizi kontrol edin."
+                hata="E-posta veya şifre hatalı. Lütfen bilgilerinizi kontrol edin."
             ), 401
 
         if kullanici["RolAdi"] not in [
@@ -197,7 +197,7 @@ def giris():
         ]:
             return render_template(
                 "login.html",
-                hata="Bu kullanÄ±cÄ± iÃ§in geÃ§erli bir rol tanÄ±mlanmamÄ±ÅŸ."
+                hata="Bu kullanıcı için geçerli bir rol tanımlanmamış."
             ), 403
 
         session.clear()
@@ -215,10 +215,10 @@ def giris():
         return redirect(url_for("admin_paneli"))
 
     except mysql.connector.Error as hata:
-        app.logger.exception("GiriÅŸ veritabanÄ± hatasÄ±:")
+        app.logger.exception("Giriş veritabanı hatası:")
         return render_template(
             "login.html",
-            hata="GiriÅŸ sÄ±rasÄ±nda bir sistem hatasÄ± oluÅŸtu. LÃ¼tfen tekrar deneyin."
+            hata="Giriş sırasında bir sistem hatası oluştu. Lütfen tekrar deneyin."
         ), 500
 
     finally:
@@ -233,13 +233,13 @@ def ogrenci_paneli():
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. LÃ¼tfen daha sonra tekrar deneyin."
+            hata="Veritabanına bağlanılamadı. Lütfen daha sonra tekrar deneyin."
         ), 500
 
     imlec = baglanti.cursor(dictionary=True)
 
     try:
-        # Ã–ÄŸrenci bilgileri
+        # Öğrenci bilgileri
         imlec.execute("""
             SELECT
                 o.OgrenciID,
@@ -264,11 +264,11 @@ def ogrenci_paneli():
         if ogrenci is None:
             return render_template(
                 "login.html",
-                hata="Bu hesaba ait Ã¶ÄŸrenci profili henÃ¼z oluÅŸturulmamÄ±ÅŸ. "
-                     "LÃ¼tfen yÃ¶neticiden Ã¶ÄŸrenci profilinizi oluÅŸturmasÄ±nÄ± isteyin."
+                hata="Bu hesaba ait öğrenci profili henüz oluşturulmamış. "
+                     "Lütfen yöneticiden öğrenci profilinizi oluşturmasını isteyin."
             ), 403
 
-        # SÄ±nav notlarÄ±
+        # Sınav notları
         imlec.execute("""
             SELECT
                 d.DersKodu,
@@ -291,7 +291,7 @@ def ogrenci_paneli():
 
         notlar = imlec.fetchall()
 
-        # DevamsÄ±zlÄ±k kayÄ±tlarÄ±
+        # Devamsızlık kayıtları
         imlec.execute("""
             SELECT
                 d.DersKodu,
@@ -313,7 +313,7 @@ def ogrenci_paneli():
 
         devamsizliklar = imlec.fetchall()
 
-        # Akademik baÅŸarÄ± istatistikleri
+        # Akademik başarı istatistikleri
         imlec.execute("""
             SELECT
                 o.GANO,
@@ -331,7 +331,7 @@ def ogrenci_paneli():
 
         basari = imlec.fetchone()
 
-        # Aktif dÃ¶nemde kayÄ±t olunabilecek dersler
+        # Aktif dönemde kayıt olunabilecek dersler
         imlec.execute("""
             SELECT
                 da.DersAcilisID,
@@ -375,7 +375,7 @@ def ogrenci_paneli():
 
         acik_dersler = imlec.fetchall()
 
-        # Ã–ÄŸrencinin aktif kayÄ±tlÄ± olduÄŸu dersler
+        # Öğrencinin aktif kayıtlı olduğu dersler
         imlec.execute("""
             SELECT
                 dk.DersKayitID,
@@ -410,11 +410,11 @@ def ogrenci_paneli():
         )
 
     except mysql.connector.Error as hata:
-        app.logger.exception("Ã–ÄŸrenci paneli veritabanÄ± hatasÄ±:")
+        app.logger.exception("Öğrenci paneli veritabanı hatası:")
 
         return render_template(
             "login.html",
-            hata="Ã–ÄŸrenci paneli yÃ¼klenirken bir hata oluÅŸtu."
+            hata="Öğrenci paneli yüklenirken bir hata oluştu."
         ), 500
 
     finally:
@@ -429,13 +429,13 @@ def ders_kaydi_yap(ders_acilis_id):
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. Ders kaydÄ± gerÃ§ekleÅŸtirilemedi."
+            hata="Veritabanına bağlanılamadı. Ders kaydı gerçekleştirilemedi."
         ), 500
 
     imlec = baglanti.cursor(dictionary=True)
 
     try:
-        # Ã–ÄŸrenci profilini bul ve iÅŸlemi sÄ±rala
+        # Öğrenci profilini bul ve işlemi sırala
         imlec.execute("""
             SELECT OgrenciID
             FROM ogrenciler
@@ -448,13 +448,13 @@ def ders_kaydi_yap(ders_acilis_id):
         if ogrenci is None:
             baglanti.rollback()
             return bildirim_goster(
-                "Ã–ÄŸrenci profiliniz bulunamadÄ±.",
+                "Öğrenci profiliniz bulunamadı.",
                 "ogrenci_paneli"
             )
 
         ogrenci_id = ogrenci["OgrenciID"]
 
-        # Ders aÃ§Ä±lÄ±ÅŸ bilgileri
+        # Ders açılış bilgileri
         imlec.execute("""
             SELECT
                 da.DersAcilisID,
@@ -474,11 +474,11 @@ def ders_kaydi_yap(ders_acilis_id):
         if ders is None or ders["AktifMi"] != 1:
             baglanti.rollback()
             return bildirim_goster(
-                "Bu ders iÃ§in kayÄ±t yapÄ±lamaz.",
+                "Bu ders için kayıt yapılamaz.",
                 "ogrenci_paneli"
             )
 
-        # AynÄ± ÅŸubede mevcut kayÄ±t kontrolÃ¼
+        # Aynı şubede mevcut kayıt kontrolü
         imlec.execute("""
             SELECT DersKayitID, KayitDurumu
             FROM derskayitlari
@@ -492,11 +492,11 @@ def ders_kaydi_yap(ders_acilis_id):
         if eski_kayit and eski_kayit["KayitDurumu"] == "Aktif":
             baglanti.rollback()
             return bildirim_goster(
-                "Bu derse zaten kayÄ±tlÄ±sÄ±nÄ±z.",
+                "Bu derse zaten kayıtlısınız.",
                 "ogrenci_paneli"
             )
 
-        # AynÄ± dersin baÅŸka ÅŸubesine kayÄ±t kontrolÃ¼
+        # Aynı dersin başka şubesine kayıt kontrolü
         imlec.execute("""
             SELECT dk.DersKayitID
             FROM derskayitlari dk
@@ -521,11 +521,11 @@ def ders_kaydi_yap(ders_acilis_id):
         if ayni_ders_kaydi:
             baglanti.rollback()
             return bildirim_goster(
-                "Bu dersin baÅŸka bir ÅŸubesine zaten kayÄ±tlÄ±sÄ±nÄ±z.",
+                "Bu dersin başka bir şubesine zaten kayıtlısınız.",
                 "ogrenci_paneli"
             )
 
-        # Kontenjan kontrolÃ¼
+        # Kontenjan kontrolü
         imlec.execute("""
             SELECT COUNT(*) AS KayitSayisi
             FROM derskayitlari
@@ -538,11 +538,11 @@ def ders_kaydi_yap(ders_acilis_id):
         if kayit_sayisi >= ders["Kontenjan"]:
             baglanti.rollback()
             return bildirim_goster(
-                "Dersin kontenjanÄ± dolmuÅŸtur.",
+                "Dersin kontenjanı dolmuştur.",
                 "ogrenci_paneli"
             )
 
-        # KayÄ±t oluÅŸtur veya eski kaydÄ± yeniden etkinleÅŸtir
+        # Kayıt oluştur veya eski kaydı yeniden etkinleştir
         if eski_kayit:
             imlec.execute("""
                 UPDATE derskayitlari
@@ -557,7 +557,7 @@ def ders_kaydi_yap(ders_acilis_id):
                 VALUES (%s, %s, 'Aktif')
             """, (ogrenci_id, ders_acilis_id))
 
-        # KayÄ±tlÄ± Ã¶ÄŸrenci sayÄ±sÄ±nÄ± gÃ¼ncelle
+        # Kayıtlı öğrenci sayısını güncelle
         imlec.execute("""
             UPDATE dersacilislari
             SET KayitliOgrenciSayisi = %s
@@ -567,17 +567,17 @@ def ders_kaydi_yap(ders_acilis_id):
         baglanti.commit()
 
         return bildirim_goster(
-            "Ders kaydÄ±nÄ±z baÅŸarÄ±yla oluÅŸturuldu.",
+            "Ders kaydınız başarıyla oluşturuldu.",
             "ogrenci_paneli",
             "success"
         )
 
     except mysql.connector.Error as hata:
         baglanti.rollback()
-        app.logger.exception("Ders kayÄ±t hatasÄ±:")
+        app.logger.exception("Ders kayıt hatası:")
 
         return bildirim_goster(
-            "Ders kaydÄ± sÄ±rasÄ±nda bir veritabanÄ± hatasÄ± oluÅŸtu.",
+            "Ders kaydı sırasında bir veritabanı hatası oluştu.",
             "ogrenci_paneli"
         )
 
@@ -593,7 +593,7 @@ def ders_kaydi_sil(ders_kayit_id):
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. Ders kaydÄ± iptal edilemedi."
+            hata="Veritabanına bağlanılamadı. Ders kaydı iptal edilemedi."
         ), 500
 
     imlec = baglanti.cursor(dictionary=True)
@@ -615,18 +615,18 @@ def ders_kaydi_sil(ders_kayit_id):
         if kayit is None:
             baglanti.rollback()
             return bildirim_goster(
-                "Ä°ptal edilecek aktif ders kaydÄ± bulunamadÄ±.",
+                "İptal edilecek aktif ders kaydı bulunamadı.",
                 "ogrenci_paneli"
             )
 
-        # KaydÄ± iptal et
+        # Kaydı iptal et
         imlec.execute("""
             UPDATE derskayitlari
             SET KayitDurumu = 'Iptal'
             WHERE DersKayitID = %s
         """, (ders_kayit_id,))
 
-        # Kontenjan sayÄ±sÄ±nÄ± gÃ¼ncelle
+        # Kontenjan sayısını güncelle
         imlec.execute("""
             UPDATE dersacilislari
             SET KayitliOgrenciSayisi = (
@@ -641,17 +641,17 @@ def ders_kaydi_sil(ders_kayit_id):
         baglanti.commit()
 
         return bildirim_goster(
-            "Ders kaydÄ±nÄ±z baÅŸarÄ±yla iptal edildi.",
+            "Ders kaydınız başarıyla iptal edildi.",
             "ogrenci_paneli",
             "success"
         )
 
     except mysql.connector.Error as hata:
         baglanti.rollback()
-        app.logger.exception("Ders kaydÄ± iptal hatasÄ±:")
+        app.logger.exception("Ders kaydı iptal hatası:")
 
         return bildirim_goster(
-            "Ders kaydÄ± iptal edilirken bir veritabanÄ± hatasÄ± oluÅŸtu.",
+            "Ders kaydı iptal edilirken bir veritabanı hatası oluştu.",
             "ogrenci_paneli"
         )
 
@@ -667,7 +667,7 @@ def akademisyen_paneli():
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. LÃ¼tfen daha sonra tekrar deneyin."
+            hata="Veritabanına bağlanılamadı. Lütfen daha sonra tekrar deneyin."
         ), 500
 
     imlec = baglanti.cursor(dictionary=True)
@@ -684,13 +684,13 @@ def akademisyen_paneli():
         if akademisyen_kaydi is None:
             return render_template(
                 "login.html",
-                hata="Bu hesaba ait akademisyen profili bulunamadÄ±. "
-                     "LÃ¼tfen yÃ¶neticiden akademisyen profilinizi oluÅŸturmasÄ±nÄ± isteyin."
+                hata="Bu hesaba ait akademisyen profili bulunamadı. "
+                     "Lütfen yöneticiden akademisyen profilinizi oluşturmasını isteyin."
             ), 403
 
         akademisyen_id = akademisyen_kaydi["AkademisyenID"]
 
-        # SÄ±nav notu ekleme
+        # Sınav notu ekleme
         if request.method == "POST":
             try:
                 ders_kayit_id = int(request.form.get("ders_kayit_id", ""))
@@ -699,7 +699,7 @@ def akademisyen_paneli():
 
                 if not 0 <= puan <= 100:
                     return bildirim_goster(
-                        "Not 0 ile 100 arasÄ±nda olmalÄ±dÄ±r.",
+                        "Not 0 ile 100 arasında olmalıdır.",
                         "akademisyen_paneli"
                     )
 
@@ -720,7 +720,7 @@ def akademisyen_paneli():
 
                 if uygun_kayit is None:
                     return bildirim_goster(
-                        "Bu Ã¶ÄŸrenci ve sÄ±nav iÃ§in not giriÅŸi yetkiniz bulunmuyor.",
+                        "Bu öğrenci ve sınav için not girişi yetkiniz bulunmuyor.",
                         "akademisyen_paneli"
                     )
 
@@ -739,14 +739,14 @@ def akademisyen_paneli():
 
                 baglanti.commit()
                 return bildirim_goster(
-    "SÄ±nav notu baÅŸarÄ±yla kaydedildi.",
-    "akademisyen_paneli",
-    "success"
-)
+                    "Sınav notu başarıyla kaydedildi.",
+                    "akademisyen_paneli",
+                    "success"
+                )
             except (ValueError, TypeError):
                 baglanti.rollback()
                 return bildirim_goster(
-                    "LÃ¼tfen geÃ§erli bir Ã¶ÄŸrenci, sÄ±nav ve puan girin.",
+                    "Lütfen geçerli bir öğrenci, sınav ve puan girin.",
                     "akademisyen_paneli"
                 )
 
@@ -798,7 +798,7 @@ def akademisyen_paneli():
 
         dersler = imlec.fetchall()
 
-        # KayÄ±tlÄ± Ã¶ÄŸrenciler
+        # Kayıtlı öğrenciler
         imlec.execute("""
             SELECT
                 d.DersKodu,
@@ -832,7 +832,7 @@ def akademisyen_paneli():
 
         ogrenciler = imlec.fetchall()
 
-        # Not giriÅŸ formu iÃ§in Ã¶ÄŸrenci ve sÄ±nav seÃ§enekleri
+        # Not giriş formu için öğrenci ve sınav seçenekleri
         imlec.execute("""
             SELECT
                 dk.DersKayitID,
@@ -861,7 +861,7 @@ def akademisyen_paneli():
 
         not_giris_secenekleri = imlec.fetchall()
 
-        # Mevcut sÄ±nav notlarÄ±
+        # Mevcut sınav notları
         imlec.execute("""
             SELECT
                 d.DersKodu,
@@ -932,7 +932,7 @@ def sinav_ekle():
         etki_yuzdesi
     ]):
         return bildirim_goster(
-            "TÃ¼m sÄ±nav alanlarÄ±nÄ± doldurmalÄ±sÄ±nÄ±z.",
+            "Tüm sınav alanlarını doldurmalısınız.",
             "admin_paneli"
         )
 
@@ -942,7 +942,7 @@ def sinav_ekle():
 
         if not 0 < etki_yuzdesi <= 100:
             return bildirim_goster(
-                "SÄ±nav etki yÃ¼zdesi 0 ile 100 arasÄ±nda olmalÄ±dÄ±r.",
+                "Sınav etki yüzdesi 0 ile 100 arasında olmalıdır.",
                 "admin_paneli"
             )
 
@@ -951,19 +951,19 @@ def sinav_ekle():
 
     except (ValueError, TypeError):
         return bildirim_goster(
-            "SÄ±nav bilgilerini kontrol edin.",
+            "Sınav bilgilerini kontrol edin.",
             "admin_paneli"
         )
 
-    if sinav_turu not in ("Vize", "Final", "BÃ¼tÃ¼nleme", "Quiz"):
+    if sinav_turu not in ("Vize", "Final", "Bütünleme", "Quiz"):
         return bildirim_goster(
-            "GeÃ§ersiz sÄ±nav tÃ¼rÃ¼.",
+            "Geçersiz sınav türü.",
             "admin_paneli"
         )
 
     if len(sinav_adi) > 50:
         return bildirim_goster(
-            "SÄ±nav adÄ± en fazla 50 karakter olabilir.",
+            "Sınav adı en fazla 50 karakter olabilir.",
             "admin_paneli"
         )
 
@@ -972,7 +972,7 @@ def sinav_ekle():
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. SÄ±nav oluÅŸturulamadÄ±."
+            hata="Veritabanına bağlanılamadı. Sınav oluşturulamadı."
         ), 500
 
     imlec = baglanti.cursor()
@@ -986,7 +986,7 @@ def sinav_ekle():
 
         if imlec.fetchone() is None:
             return bildirim_goster(
-                "GeÃ§ersiz ders aÃ§Ä±lÄ±ÅŸÄ±. LÃ¼tfen tekrar kontrol edin.",
+                "Geçersiz ders açılışı. Lütfen tekrar kontrol edin.",
                 "admin_paneli"
             )
 
@@ -1005,15 +1005,15 @@ def sinav_ekle():
 
         baglanti.commit()
 
-        flash("SÄ±nav baÅŸarÄ±yla oluÅŸturuldu.", "success")
+        flash("Sınav başarıyla oluşturuldu.", "success")
         return redirect(url_for("admin_paneli"))
 
     except mysql.connector.Error as hata:
         baglanti.rollback()
-        app.logger.exception("SÄ±nav oluÅŸturma hatasÄ±:")
+        app.logger.exception("Sınav oluşturma hatası:")
 
         return bildirim_goster(
-            "SÄ±nav oluÅŸturulurken bir veritabanÄ± hatasÄ± oluÅŸtu.",
+            "Sınav oluşturulurken bir veritabanı hatası oluştu.",
             "admin_paneli"
         )
 
@@ -1030,12 +1030,12 @@ def admin_paneli():
     baglanti = veritabani_baglantisi()
 
     if baglanti is None:
-        return "VeritabanÄ±na baÄŸlanÄ±lamadÄ±."
+        return "Veritabanına bağlanılamadı."
 
     imlec = baglanti.cursor(dictionary=True)
 
     try:
-        # KullanÄ±cÄ± bilgileri
+        # Kullanıcı bilgileri
         imlec.execute("""
             SELECT
                 KullaniciID,
@@ -1048,7 +1048,7 @@ def admin_paneli():
         """)
         kullanicilar = imlec.fetchall()
 
-        # Ã–ÄŸrenci bilgileri
+        # Öğrenci bilgileri
         imlec.execute("""
             SELECT
                 o.OgrenciNo,
@@ -1099,7 +1099,7 @@ def admin_paneli():
         """)
         dersler = imlec.fetchall()
 
-        # DÃ¶nem bilgileri
+        # Dönem bilgileri
         imlec.execute("""
             SELECT
                 DonemID,
@@ -1113,7 +1113,7 @@ def admin_paneli():
         """)
         donemler = imlec.fetchall()
 
-        # Ders aÃ§Ä±lÄ±ÅŸlarÄ±
+        # Ders açılışları
         imlec.execute("""
             SELECT
                 da.DersAcilisID,
@@ -1138,21 +1138,21 @@ def admin_paneli():
         """)
         ders_acilislari = imlec.fetchall()
 
-        # Ders baÅŸarÄ± gÃ¶rÃ¼nÃ¼mÃ¼
+        # Ders başarı görünümü
         imlec.execute("""
             SELECT *
             FROM vw_dersbasari
         """)
         ders_basari = imlec.fetchall()
 
-        # BÃ¶lÃ¼m Ã¶ÄŸrenci istatistikleri gÃ¶rÃ¼nÃ¼mÃ¼
+        # Bölüm öğrenci istatistikleri görünümü
         imlec.execute("""
             SELECT *
             FROM vw_bolumogrenciistatistik
         """)
         bolum_istatistikleri = imlec.fetchall()
 
-        # BÃ¶lÃ¼m baÅŸarÄ± raporu
+        # Bölüm başarı raporu
         imlec.execute("""
             SELECT
                 b.BolumAdi,
@@ -1178,11 +1178,11 @@ def admin_paneli():
                 b.BolumAdi,
                 d.DersKodu,
                 d.DersAdi
-        """, ("2026-2027", "GÃ¼z"))
+        """, ("2026-2027", "Güz"))
 
         bolum_basari_raporu = imlec.fetchall()
 
-        # BÃ¶lÃ¼m listesi
+        # Bölüm listesi
         imlec.execute("""
             SELECT
                 BolumID,
@@ -1192,7 +1192,7 @@ def admin_paneli():
         """)
         bolumler = imlec.fetchall()
 
-        # Profilsiz aktif Ã¶ÄŸrenci hesaplarÄ±
+        # Profilsiz aktif öğrenci hesapları
         imlec.execute("""
             SELECT
                 k.KullaniciID,
@@ -1208,7 +1208,7 @@ def admin_paneli():
         """)
         profilsiz_ogrenciler = imlec.fetchall()
 
-        # Profilsiz aktif akademisyen hesaplarÄ±
+        # Profilsiz aktif akademisyen hesapları
         imlec.execute("""
             SELECT
                 k.KullaniciID,
@@ -1262,7 +1262,7 @@ def ogrenci_profili_ekle():
     if not all([kullanici_id, ogrenci_no, bolum_id,
                 kayit_tarihi, sinif, gano]):
         return bildirim_goster(
-            "TÃ¼m Ã¶ÄŸrenci profili alanlarÄ±nÄ± doldurmalÄ±sÄ±nÄ±z.",
+            "Tüm öğrenci profili alanlarını doldurmalısınız.",
             "admin_paneli"
         )
 
@@ -1274,13 +1274,13 @@ def ogrenci_profili_ekle():
 
         if sinif < 1 or sinif > 8 or not 0 <= gano <= 4:
             return bildirim_goster(
-                "SÄ±nÄ±f 1-8 arasÄ±nda, GANO ise 0-4 arasÄ±nda olmalÄ±dÄ±r.",
+                "Sınıf 1-8 arasında, GANO ise 0-4 arasında olmalıdır.",
                 "admin_paneli"
             )
 
     except (ValueError, TypeError):
         return bildirim_goster(
-            "Ã–ÄŸrenci profili iÃ§in girilen bilgiler geÃ§ersiz.",
+            "Öğrenci profili için girilen bilgiler geçersiz.",
             "admin_paneli"
         )
 
@@ -1289,7 +1289,7 @@ def ogrenci_profili_ekle():
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. Ã–ÄŸrenci profili oluÅŸturulamadÄ±."
+            hata="Veritabanına bağlanılamadı. Öğrenci profili oluşturulamadı."
         ), 500
 
     imlec = baglanti.cursor()
@@ -1305,7 +1305,7 @@ def ogrenci_profili_ekle():
 
         if imlec.fetchone() is None:
             return bildirim_goster(
-                "Aktif Ã¶ÄŸrenci hesabÄ± bulunamadÄ±.",
+                "Aktif öğrenci hesabı bulunamadı.",
                 "admin_paneli"
             )
 
@@ -1325,23 +1325,23 @@ def ogrenci_profili_ekle():
 
         baglanti.commit()
 
-        flash("Ã–ÄŸrenci profili baÅŸarÄ±yla oluÅŸturuldu.", "success")
+        flash("Öğrenci profili başarıyla oluşturuldu.", "success")
         return redirect(url_for("admin_paneli"))
 
     except mysql.connector.IntegrityError:
         baglanti.rollback()
         return bildirim_goster(
-            "Bu kullanÄ±cÄ±ya zaten Ã¶ÄŸrenci profili tanÄ±mlanmÄ±ÅŸ olabilir "
-            "veya Ã¶ÄŸrenci numarasÄ± kullanÄ±lÄ±yor.",
+            "Bu kullanıcıya zaten öğrenci profili tanımlanmış olabilir "
+            "veya öğrenci numarası kullanılıyor.",
             "admin_paneli"
         )
 
     except mysql.connector.Error as hata:
         baglanti.rollback()
-        app.logger.exception("Ã–ÄŸrenci profili oluÅŸturma hatasÄ±:")
+        app.logger.exception("Öğrenci profili oluşturma hatası:")
 
         return bildirim_goster(
-            "Ã–ÄŸrenci profili oluÅŸturulurken veritabanÄ± hatasÄ± oluÅŸtu.",
+            "Öğrenci profili oluşturulurken veritabanı hatası oluştu.",
             "admin_paneli"
         )
 
@@ -1360,7 +1360,7 @@ def akademisyen_profili_ekle():
 
     if not all([kullanici_id, sicil_no, bolum_id, unvan]):
         return bildirim_goster(
-            "Zorunlu akademisyen profili alanlarÄ±nÄ± doldurmalÄ±sÄ±nÄ±z.",
+            "Zorunlu akademisyen profili alanlarını doldurmalısınız.",
             "admin_paneli"
         )
 
@@ -1370,13 +1370,13 @@ def akademisyen_profili_ekle():
 
         if len(sicil_no) > 20 or len(unvan) > 50:
             return bildirim_goster(
-                "Sicil numarasÄ± en fazla 20, unvan en fazla 50 karakter olabilir.",
+                "Sicil numarası en fazla 20, unvan en fazla 50 karakter olabilir.",
                 "admin_paneli"
             )
 
     except (ValueError, TypeError):
         return bildirim_goster(
-            "Akademisyen profili iÃ§in geÃ§ersiz bilgi girdiniz.",
+            "Akademisyen profili için geçersiz bilgi girdiniz.",
             "admin_paneli"
         )
 
@@ -1385,7 +1385,7 @@ def akademisyen_profili_ekle():
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. Akademisyen profili oluÅŸturulamadÄ±."
+            hata="Veritabanına bağlanılamadı. Akademisyen profili oluşturulamadı."
         ), 500
 
     imlec = baglanti.cursor()
@@ -1401,7 +1401,7 @@ def akademisyen_profili_ekle():
 
         if imlec.fetchone() is None:
             return bildirim_goster(
-                "Aktif akademisyen hesabÄ± bulunamadÄ±.",
+                "Aktif akademisyen hesabı bulunamadı.",
                 "admin_paneli"
             )
 
@@ -1419,23 +1419,23 @@ def akademisyen_profili_ekle():
 
         baglanti.commit()
 
-        flash("Akademisyen profili baÅŸarÄ±yla oluÅŸturuldu.", "success")
+        flash("Akademisyen profili başarıyla oluşturuldu.", "success")
         return redirect(url_for("admin_paneli"))
 
     except mysql.connector.IntegrityError:
         baglanti.rollback()
         return bildirim_goster(
-            "Bu kullanÄ±cÄ±ya zaten akademisyen profili tanÄ±mlanmÄ±ÅŸ olabilir "
-            "veya sicil numarasÄ± kullanÄ±lÄ±yor.",
+            "Bu kullanıcıya zaten akademisyen profili tanımlanmış olabilir "
+            "veya sicil numarası kullanılıyor.",
             "admin_paneli"
         )
 
     except mysql.connector.Error as hata:
         baglanti.rollback()
-        app.logger.exception("Akademisyen profili oluÅŸturma hatasÄ±:")
+        app.logger.exception("Akademisyen profili oluşturma hatası:")
 
         return bildirim_goster(
-            "Akademisyen profili oluÅŸturulurken veritabanÄ± hatasÄ± oluÅŸtu.",
+            "Akademisyen profili oluşturulurken veritabanı hatası oluştu.",
             "admin_paneli"
         )
 
@@ -1448,7 +1448,7 @@ def akademisyen_profili_ekle():
 def kullanici_durum_degistir(kullanici_id):
     if kullanici_id == session["kullanici_id"]:
         return bildirim_goster(
-            "Kendi hesabÄ±nÄ±zÄ±n durumunu deÄŸiÅŸtiremezsiniz.",
+            "Kendi hesabınızın durumunu değiştiremezsiniz.",
             "admin_paneli"
         )
 
@@ -1457,7 +1457,7 @@ def kullanici_durum_degistir(kullanici_id):
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. KullanÄ±cÄ± durumu deÄŸiÅŸtirilemedi."
+            hata="Veritabanına bağlanılamadı. Kullanıcı durumu değiştirilemedi."
         ), 500
 
     imlec = baglanti.cursor()
@@ -1475,21 +1475,21 @@ def kullanici_durum_degistir(kullanici_id):
         if imlec.rowcount == 0:
             baglanti.rollback()
             return bildirim_goster(
-                "Durumu deÄŸiÅŸtirilecek kullanÄ±cÄ± bulunamadÄ±.",
+                "Durumu değiştirilecek kullanıcı bulunamadı.",
                 "admin_paneli"
             )
 
         baglanti.commit()
 
-        flash("KullanÄ±cÄ± hesabÄ±nÄ±n durumu baÅŸarÄ±yla deÄŸiÅŸtirildi.", "success")
+        flash("Kullanıcı hesabının durumu başarıyla değiştirildi.", "success")
         return redirect(url_for("admin_paneli"))
 
     except mysql.connector.Error as hata:
         baglanti.rollback()
-        app.logger.exception("KullanÄ±cÄ± durumu gÃ¼ncelleme hatasÄ±:")
+        app.logger.exception("Kullanıcı durumu güncelleme hatası:")
 
         return bildirim_goster(
-            "KullanÄ±cÄ± durumu gÃ¼ncellenemedi.",
+            "Kullanıcı durumu güncellenemedi.",
             "admin_paneli"
         )
 
@@ -1506,25 +1506,25 @@ def kullanici_ekle():
 
     if not kullanici_adi or not eposta or not sifre or not rol_id:
         return bildirim_goster(
-            "TÃ¼m kullanÄ±cÄ± alanlarÄ±nÄ± doldurmalÄ±sÄ±nÄ±z.",
+            "Tüm kullanıcı alanlarını doldurmalısınız.",
             "admin_paneli"
         )
 
     if len(kullanici_adi) > 50 or len(eposta) > 100:
         return bildirim_goster(
-            "KullanÄ±cÄ± adÄ± veya e-posta izin verilen uzunluÄŸu aÅŸÄ±yor.",
+            "Kullanıcı adı veya e-posta izin verilen uzunluğu aşıyor.",
             "admin_paneli"
         )
 
     if len(sifre) < 8:
         return bildirim_goster(
-            "Åifre en az 8 karakter olmalÄ±dÄ±r.",
+            "Şifre en az 8 karakter olmalıdır.",
             "admin_paneli"
         )
 
     if "@" not in eposta or "." not in eposta.split("@")[-1]:
         return bildirim_goster(
-            "GeÃ§erli bir e-posta adresi girin.",
+            "Geçerli bir e-posta adresi girin.",
             "admin_paneli"
         )
 
@@ -1533,13 +1533,13 @@ def kullanici_ekle():
 
         if rol_id not in (1, 2, 3):
             return bildirim_goster(
-                "GeÃ§ersiz rol seÃ§imi.",
+                "Geçersiz rol seçimi.",
                 "admin_paneli"
             )
 
     except ValueError:
         return bildirim_goster(
-            "GeÃ§ersiz rol seÃ§imi.",
+            "Geçersiz rol seçimi.",
             "admin_paneli"
         )
 
@@ -1550,7 +1550,7 @@ def kullanici_ekle():
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. KullanÄ±cÄ± oluÅŸturulamadÄ±."
+            hata="Veritabanına bağlanılamadı. Kullanıcı oluşturulamadı."
         ), 500
 
     imlec = baglanti.cursor()
@@ -1564,22 +1564,22 @@ def kullanici_ekle():
 
         baglanti.commit()
 
-        flash("Yeni kullanÄ±cÄ± baÅŸarÄ±yla oluÅŸturuldu.", "success")
+        flash("Yeni kullanıcı başarıyla oluşturuldu.", "success")
         return redirect(url_for("admin_paneli"))
 
     except mysql.connector.IntegrityError:
         baglanti.rollback()
         return bildirim_goster(
-            "Bu kullanÄ±cÄ± adÄ± veya e-posta adresi zaten kullanÄ±lÄ±yor.",
+            "Bu kullanıcı adı veya e-posta adresi zaten kullanılıyor.",
             "admin_paneli"
         )
 
     except mysql.connector.Error as hata:
         baglanti.rollback()
-        app.logger.exception("KullanÄ±cÄ± oluÅŸturma hatasÄ±:")
+        app.logger.exception("Kullanıcı oluşturma hatası:")
 
         return bildirim_goster(
-            "KullanÄ±cÄ± oluÅŸturulurken bir veritabanÄ± hatasÄ± oluÅŸtu.",
+            "Kullanıcı oluşturulurken bir veritabanı hatası oluştu.",
             "admin_paneli"
         )
 
@@ -1601,7 +1601,7 @@ def ders_ekle():
     if not all([bolum_id, ders_kodu, ders_adi, akts,
                 teorik_saat, uygulama_saat]):
         return bildirim_goster(
-            "Zorunlu ders alanlarÄ±nÄ± doldurmalÄ±sÄ±nÄ±z.",
+            "Zorunlu ders alanlarını doldurmalısınız.",
             "admin_paneli"
         )
 
@@ -1613,20 +1613,20 @@ def ders_ekle():
 
         if akts <= 0 or teorik_saat < 0 or uygulama_saat < 0:
             return bildirim_goster(
-                "AKTS pozitif olmalÄ±, ders saatleri negatif olamaz.",
+                "AKTS pozitif olmalı, ders saatleri negatif olamaz.",
                 "admin_paneli"
             )
 
         if (len(ders_kodu) > 20 or len(ders_adi) > 100
                 or len(aciklama) > 200):
             return bildirim_goster(
-                "Girilen ders bilgileri izin verilen uzunluÄŸu aÅŸÄ±yor.",
+                "Girilen ders bilgileri izin verilen uzunluğu aşıyor.",
                 "admin_paneli"
             )
 
     except (ValueError, TypeError):
         return bildirim_goster(
-            "SayÄ±sal ders alanlarÄ±na geÃ§erli deÄŸerler girin.",
+            "Sayısal ders alanlarına geçerli değerler girin.",
             "admin_paneli"
         )
 
@@ -1635,7 +1635,7 @@ def ders_ekle():
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. Ders eklenemedi."
+            hata="Veritabanına bağlanılamadı. Ders eklenemedi."
         ), 500
 
     imlec = baglanti.cursor()
@@ -1658,22 +1658,22 @@ def ders_ekle():
 
         baglanti.commit()
 
-        flash("Ders baÅŸarÄ±yla eklendi.", "success")
+        flash("Ders başarıyla eklendi.", "success")
         return redirect(url_for("admin_paneli"))
 
     except mysql.connector.IntegrityError:
         baglanti.rollback()
         return bildirim_goster(
-            "Ders kodu zaten kullanÄ±lÄ±yor veya seÃ§ilen bÃ¶lÃ¼m bulunamadÄ±.",
+            "Ders kodu zaten kullanılıyor veya seçilen bölüm bulunamadı.",
             "admin_paneli"
         )
 
     except mysql.connector.Error as hata:
         baglanti.rollback()
-        app.logger.exception("Ders ekleme hatasÄ±:")
+        app.logger.exception("Ders ekleme hatası:")
 
         return bildirim_goster(
-            "Ders eklenirken bir veritabanÄ± hatasÄ± oluÅŸtu.",
+            "Ders eklenirken bir veritabanı hatası oluştu.",
             "admin_paneli"
         )
 
@@ -1695,7 +1695,7 @@ def ders_guncelle(ders_id):
     if not all([ders_kodu, ders_adi, bolum_id, akts,
                 teorik_saat, uygulama_saat]):
         return bildirim_goster(
-            "Zorunlu ders alanlarÄ±nÄ± doldurmalÄ±sÄ±nÄ±z.",
+            "Zorunlu ders alanlarını doldurmalısınız.",
             "admin_paneli"
         )
 
@@ -1707,14 +1707,14 @@ def ders_guncelle(ders_id):
 
         if akts <= 0 or teorik_saat < 0 or uygulama_saat < 0:
             return bildirim_goster(
-                "AKTS pozitif olmalÄ±, ders saatleri negatif olamaz.",
+                "AKTS pozitif olmalı, ders saatleri negatif olamaz.",
                 "admin_paneli"
             )
 
         if (len(ders_kodu) > 20 or len(ders_adi) > 100
                 or len(aciklama) > 200):
             return bildirim_goster(
-                "Girilen ders bilgileri izin verilen uzunluÄŸu aÅŸÄ±yor.",
+                "Girilen ders bilgileri izin verilen uzunluğu aşıyor.",
                 "admin_paneli"
             )
 
@@ -1729,7 +1729,7 @@ def ders_guncelle(ders_id):
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. Ders gÃ¼ncellenemedi."
+            hata="Veritabanına bağlanılamadı. Ders güncellenemedi."
         ), 500
 
     imlec = baglanti.cursor()
@@ -1742,7 +1742,7 @@ def ders_guncelle(ders_id):
 
         if imlec.fetchone() is None:
             return bildirim_goster(
-                "GÃ¼ncellenecek ders bulunamadÄ±.",
+                "Güncellenecek ders bulunamadı.",
                 "admin_paneli"
             )
 
@@ -1769,22 +1769,22 @@ def ders_guncelle(ders_id):
 
         baglanti.commit()
 
-        flash("Ders bilgileri baÅŸarÄ±yla gÃ¼ncellendi.", "success")
+        flash("Ders bilgileri başarıyla güncellendi.", "success")
         return redirect(url_for("admin_paneli"))
 
     except mysql.connector.IntegrityError:
         baglanti.rollback()
         return bildirim_goster(
-            "Ders kodu zaten kullanÄ±lÄ±yor veya seÃ§ilen bÃ¶lÃ¼m bulunamadÄ±.",
+            "Ders kodu zaten kullanılıyor veya seçilen bölüm bulunamadı.",
             "admin_paneli"
         )
 
     except mysql.connector.Error as hata:
         baglanti.rollback()
-        app.logger.exception("Ders gÃ¼ncelleme hatasÄ±:")
+        app.logger.exception("Ders güncelleme hatası:")
 
         return bildirim_goster(
-            "Ders gÃ¼ncellenirken bir veritabanÄ± hatasÄ± oluÅŸtu.",
+            "Ders güncellenirken bir veritabanı hatası oluştu.",
             "admin_paneli"
         )
 
@@ -1800,13 +1800,13 @@ def ders_sil(ders_id):
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. Ders silinemedi."
+            hata="Veritabanına bağlanılamadı. Ders silinemedi."
         ), 500
 
     imlec = baglanti.cursor()
 
     try:
-        # Dersin varlÄ±ÄŸÄ±nÄ± kontrol et
+        # Dersin varlığını kontrol et
         imlec.execute("""
             SELECT DersID
             FROM dersler
@@ -1815,11 +1815,11 @@ def ders_sil(ders_id):
 
         if imlec.fetchone() is None:
             return bildirim_goster(
-                "Silinmek istenen ders bulunamadÄ±.",
+                "Silinmek istenen ders bulunamadı.",
                 "admin_paneli"
             )
 
-        # Derse ait aÃ§Ä±lmÄ±ÅŸ ders var mÄ±?
+        # Derse ait açılmış ders var mı?
         imlec.execute("""
             SELECT COUNT(*)
             FROM dersacilislari
@@ -1830,12 +1830,12 @@ def ders_sil(ders_id):
 
         if ders_acilis_sayisi > 0:
             return bildirim_goster(
-                "Bu dersin dÃ¶nemlerde aÃ§Ä±lmÄ±ÅŸ kayÄ±tlarÄ± bulunduÄŸu iÃ§in "
-                "silinemez. Ã–nce ilgili ders aÃ§Ä±lÄ±ÅŸlarÄ±nÄ± yÃ¶netmelisiniz.",
+                "Bu dersin dönemlerde açılmış kayıtları bulunduğu için "
+                "silinemez. Önce ilgili ders açılışlarını yönetmelisiniz.",
                 "admin_paneli"
             )
 
-        # Ders aÃ§Ä±lÄ±ÅŸÄ± yoksa sil
+        # Ders açılışı yoksa sil
         imlec.execute("""
             DELETE FROM dersler
             WHERE DersID = %s
@@ -1843,15 +1843,15 @@ def ders_sil(ders_id):
 
         baglanti.commit()
 
-        flash("Ders baÅŸarÄ±yla silindi.", "success")
+        flash("Ders başarıyla silindi.", "success")
         return redirect(url_for("admin_paneli"))
 
     except mysql.connector.Error as hata:
         baglanti.rollback()
-        app.logger.exception("Ders silme hatasÄ±:")
+        app.logger.exception("Ders silme hatası:")
 
         return bildirim_goster(
-            "Ders silinemedi. VeritabanÄ± iÅŸlemini kontrol edin.",
+            "Ders silinemedi. Veritabanı işlemini kontrol edin.",
             "admin_paneli"
         )
 
@@ -1876,13 +1876,13 @@ def ders_acilisi_ekle():
         kontenjan
     ]):
         return bildirim_goster(
-            "LÃ¼tfen bÃ¼tÃ¼n ders aÃ§Ä±lÄ±ÅŸÄ± alanlarÄ±nÄ± doldurun.",
+            "Lütfen bütün ders açılışı alanlarını doldurun.",
             "admin_paneli"
         )
 
     if kontenjan <= 0 or len(sube_kodu) > 10:
         return bildirim_goster(
-            "Kontenjan pozitif olmalÄ± ve ÅŸube kodu en fazla 10 karakter olmalÄ±dÄ±r.",
+            "Kontenjan pozitif olmalı ve şube kodu en fazla 10 karakter olmalıdır.",
             "admin_paneli"
         )
 
@@ -1891,7 +1891,7 @@ def ders_acilisi_ekle():
     if baglanti is None:
         return render_template(
             "login.html",
-            hata="VeritabanÄ±na baÄŸlanÄ±lamadÄ±. Ders aÃ§Ä±lÄ±ÅŸÄ± oluÅŸturulamadÄ±."
+            hata="Veritabanına bağlanılamadı. Ders açılışı oluşturulamadı."
         ), 500
 
     imlec = baglanti.cursor()
@@ -1904,7 +1904,7 @@ def ders_acilisi_ekle():
 
         if imlec.fetchone() is None:
             return bildirim_goster(
-                "SeÃ§ilen ders bulunamadÄ±.",
+                "Seçilen ders bulunamadı.",
                 "admin_paneli"
             )
 
@@ -1915,7 +1915,7 @@ def ders_acilisi_ekle():
 
         if imlec.fetchone() is None:
             return bildirim_goster(
-                "SeÃ§ilen dÃ¶nem bulunamadÄ±.",
+                "Seçilen dönem bulunamadı.",
                 "admin_paneli"
             )
 
@@ -1926,7 +1926,7 @@ def ders_acilisi_ekle():
 
         if imlec.fetchone() is None:
             return bildirim_goster(
-                "SeÃ§ilen akademisyen bulunamadÄ±.",
+                "Seçilen akademisyen bulunamadı.",
                 "admin_paneli"
             )
 
@@ -1945,22 +1945,22 @@ def ders_acilisi_ekle():
 
         baglanti.commit()
 
-        flash("Ders aÃ§Ä±lÄ±ÅŸÄ± baÅŸarÄ±yla oluÅŸturuldu.", "success")
+        flash("Ders açılışı başarıyla oluşturuldu.", "success")
         return redirect(url_for("admin_paneli"))
 
     except mysql.connector.IntegrityError:
         baglanti.rollback()
         return bildirim_goster(
-            "Bu ders aÃ§Ä±lÄ±ÅŸÄ± zaten mevcut olabilir. Ders, dÃ¶nem ve ÅŸube bilgilerini kontrol edin.",
+            "Bu ders açılışı zaten mevcut olabilir. Ders, dönem ve şube bilgilerini kontrol edin.",
             "admin_paneli"
         )
 
     except mysql.connector.Error as hata:
         baglanti.rollback()
-        app.logger.exception("Ders aÃ§Ä±lÄ±ÅŸÄ± ekleme hatasÄ±:")
+        app.logger.exception("Ders açılışı ekleme hatası:")
 
         return bildirim_goster(
-            "Ders aÃ§Ä±lÄ±ÅŸÄ± oluÅŸturulurken bir veritabanÄ± hatasÄ± oluÅŸtu.",
+            "Ders açılışı oluşturulurken bir veritabanı hatası oluştu.",
             "admin_paneli"
         )
 

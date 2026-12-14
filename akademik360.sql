@@ -122,10 +122,10 @@ DELIMITER ;;
 
         SELECT COUNT(*)
         INTO v_sayac
-        FROM DersKayitlari dk
-        INNER JOIN DersAcilislari da_eski
+        FROM derskayitlari dk
+        INNER JOIN dersacilislari da_eski
             ON dk.DersAcilisID = da_eski.DersAcilisID
-        INNER JOIN DersAcilislari da_yeni
+        INNER JOIN dersacilislari da_yeni
             ON da_yeni.DersAcilisID = NEW.DersAcilisID
         WHERE dk.OgrenciID = NEW.OgrenciID
           AND da_eski.DersID = da_yeni.DersID
@@ -161,10 +161,10 @@ DELIMITER ;;
 
         SELECT COUNT(*)
         INTO v_sayac
-        FROM DersKayitlari dk
-        INNER JOIN DersAcilislari da_eski
+        FROM derskayitlari dk
+        INNER JOIN dersacilislari da_eski
             ON dk.DersAcilisID = da_eski.DersAcilisID
-        INNER JOIN DersAcilislari da_yeni
+        INNER JOIN dersacilislari da_yeni
             ON da_yeni.DersAcilisID = NEW.DersAcilisID
         WHERE dk.OgrenciID = NEW.OgrenciID
           AND da_eski.DersID = da_yeni.DersID
@@ -321,8 +321,8 @@ DELIMITER ;;
 /*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_not_ders_kontrol` BEFORE INSERT ON `notlar` FOR EACH ROW BEGIN
     IF NOT EXISTS (
         SELECT 1
-        FROM DersKayitlari AS dk
-        INNER JOIN Sinavlar AS s
+        FROM derskayitlari AS dk
+        INNER JOIN sinavlar AS s
             ON s.SinavID = NEW.SinavID
         WHERE dk.DersKayitID = NEW.DersKayitID
           AND dk.DersAcilisID = s.DersAcilisID
@@ -348,8 +348,8 @@ DELIMITER ;;
 /*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_not_ders_guncelleme_kontrol` BEFORE UPDATE ON `notlar` FOR EACH ROW BEGIN
     IF NOT EXISTS (
         SELECT 1
-        FROM DersKayitlari AS dk
-        INNER JOIN Sinavlar AS s
+        FROM derskayitlari AS dk
+        INNER JOIN sinavlar AS s
             ON s.SinavID = NEW.SinavID
         WHERE dk.DersKayitID = NEW.DersKayitID
           AND dk.DersAcilisID = s.DersAcilisID
@@ -615,16 +615,16 @@ BEGIN
         d.DersAdi,
         COUNT(DISTINCT dk.DersKayitID) AS KayitliOgrenciSayisi,
         ROUND(AVG(n.Puan), 2) AS SinavNotuOrtalamasi
-    FROM Bolumler b
-    INNER JOIN Dersler d
+    FROM bolumler b
+    INNER JOIN dersler d
         ON b.BolumID = d.BolumID
-    INNER JOIN DersAcilislari da
+    INNER JOIN dersacilislari da
         ON d.DersID = da.DersID
-    INNER JOIN Donemler dn
+    INNER JOIN donemler dn
         ON da.DonemID = dn.DonemID
-    LEFT JOIN DersKayitlari dk
+    LEFT JOIN derskayitlari dk
         ON da.DersAcilisID = dk.DersAcilisID
-    LEFT JOIN Notlar n
+    LEFT JOIN notlar n
         ON dk.DersKayitID = n.DersKayitID
     WHERE dn.AkademikYil = p_AkademikYil
       AND dn.DonemAdi = p_DonemAdi
@@ -666,14 +666,14 @@ BEGIN
         dn.AkademikYil,
         da.SubeKodu,
         dk.KayitDurumu
-    FROM Ogrenciler o
-    INNER JOIN DersKayitlari dk
+    FROM ogrenciler o
+    INNER JOIN derskayitlari dk
         ON o.OgrenciID = dk.OgrenciID
-    INNER JOIN DersAcilislari da
+    INNER JOIN dersacilislari da
         ON dk.DersAcilisID = da.DersAcilisID
-    INNER JOIN Dersler d
+    INNER JOIN dersler d
         ON da.DersID = d.DersID
-    INNER JOIN Donemler dn
+    INNER JOIN donemler dn
         ON da.DonemID = dn.DonemID
     WHERE o.OgrenciNo = p_OgrenciNo
       AND dn.AkademikYil = p_AkademikYil
