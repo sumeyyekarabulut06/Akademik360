@@ -2,7 +2,7 @@
 
 ## Kullanılan YZ Araçları
 
-Projenin geliştirme, hata ayıklama, dokümantasyon ve test süreçlerinde ChatGPT kullanılmıştır.
+Projenin geliştirme, hata ayıklama, dokümantasyon ve test süreçlerinde ChatGPT kullanılmıştır. Türkçe karakter düzeltmeleri, veritabanı tetikleyici hatasının incelenmesi ve belge güncellemeleri için ayrıca Claude (sohbet arayüzü) kullanılmıştır.
 
 ChatGPT'den aşağıdaki konularda destek alınmıştır:
 
@@ -74,6 +74,18 @@ YZ tarafından oluşturulan mimari ve dokümantasyon önerilerinin mevcut uygula
 
 **İnsan müdahalesi:** Proje dosyaları, veritabanı yapısı ve gerçek uygulama davranışları esas alınarak belgelerin doğrulanması planlanmıştır.
 
+### 4. Yanlış Dosyanın Kontrol Edilmesi (Claude)
+
+Claude, Türkçe karakter kontrolünde kök dizindeki eski `app.py` dosyasını inceleyip dosyanın temiz olduğunu söylemiştir. Uygulamanın çalıştırdığı `src/app.py` dosyasında ise bozuk satırlar bulunuyordu.
+
+**Tespit ve düzeltme:** Proje klasörünün tamamı paylaşıldığında iki dosya karşılaştırılmış, `src/app.py` içindeki 95 satır düzeltilmiş ve testler yeniden çalıştırılmıştır.
+
+### 5. Tetikleyicilerde Büyük-Küçük Harf Hatası
+
+Tablo adlarıyla ilgili önceki düzeltme uygulama kodunu kapsamış, veritabanı tetikleyicileri ve saklı yordamlar büyük harfli adlarla kalmıştır. Linux üzerindeki MySQL bu adları farklı kabul ettiği için ders kaydı ve not işlemleri hata verebiliyordu.
+
+**Tespit ve düzeltme:** Geçici bir veritabanında hata yeniden üretilmiş, SQL dosyaları düzeltilmiş, canlı veritabanında düzeltme betiği çalıştırılmış ve canlı sitede işlemler denenmiştir.
+
 ## Genel Değerlendirme
 
-ChatGPT, geliştirme sürecinde yardımcı bir araç olarak kullanılmıştır. Nihai kod değişiklikleri, testlerin çalıştırılması, hata çıktılarının incelenmesi ve proje kararlarının verilmesi geliştirici kontrolünde gerçekleştirilmiştir.
+ChatGPT ve Claude, geliştirme sürecinde yardımcı bir araç olarak kullanılmıştır. Nihai kod değişiklikleri, testlerin çalıştırılması, hata çıktılarının incelenmesi ve proje kararlarının verilmesi geliştirici kontrolünde gerçekleştirilmiştir.
