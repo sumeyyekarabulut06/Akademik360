@@ -6,6 +6,11 @@ Akademik360, üniversitelerdeki akademik süreçlerin yönetilmesini ve analiz e
 
 Sistem; öğrenci, akademisyen ve yönetici rollerine göre farklı işlemler sunar. Ders kayıtları, sınav notları, devamsızlık bilgileri ve akademik raporlar tek bir platform üzerinden yönetilebilir.
 
+## Canlı Erişim
+
+- **Canlı Uygulama:** https://akademik360-production.up.railway.app
+- **Sağlık Kontrolü:** https://akademik360-production.up.railway.app/health
+
 ## Kullanılan Teknolojiler
 
 - Python 3.11

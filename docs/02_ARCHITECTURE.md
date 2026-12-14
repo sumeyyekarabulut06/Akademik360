@@ -18,6 +18,20 @@ Uygulamada üç kullanıcı rolü bulunmaktadır:
 
 Uygulama, üretim ortamında Gunicorn WSGI sunucusu üzerinden çalıştırılabilecek şekilde yapılandırılmıştır. Docker desteği ile uygulamanın farklı ortamlarda çalıştırılması hedeflenmiştir.
 
+```mermaid
+graph LR
+    U[Tarayıcı] -->|HTTPS| G[Gunicorn]
+    G --> F["Flask uygulaması (src/app.py)"]
+    F --> T["Jinja2 şablonları"]
+    F -->|mysql-connector-python| DB[("MySQL")]
+    subgraph Railway
+        G
+        F
+        T
+        DB
+    end
+```
+
 ### Kullanılan Teknolojiler
 
 | Teknoloji | Kullanım Amacı |
@@ -36,7 +50,7 @@ Uygulama, üretim ortamında Gunicorn WSGI sunucusu üzerinden çalıştırılab
 | Docker | Uygulama konteynerleştirme |
 | GitHub Actions | CI süreçleri |
 
-## Veritabanı Şeması (ERD Mermaid)
+## Veritabanı Şeması (ERD)
 
 Akademik360 veritabanı 13 temel tablodan oluşmaktadır. Aşağıdaki diyagram tablolar arasındaki temel ilişkileri kavramsal olarak göstermektedir.
 
@@ -56,9 +70,8 @@ erDiagram
     Ogrenciler ||--o{ DersKayitlari : "kayit yaptirir"
     DersAcilislari ||--o{ Sinavlar : "sinav tanimlar"
     Sinavlar ||--o{ Notlar : "notlari icerir"
-    Ogrenciler ||--o{ Notlar : "not alir"
+    DersKayitlari ||--o{ Notlar : "not alir"
     DersKayitlari ||--o{ Devamsizliklar : "devamsizlik kaydi"
-    Ogrenciler ||--o{ Devamsizliklar : "devamsizlik bilgisi"
 ```
 
 Veritabanındaki temel tablolar:
@@ -91,10 +104,21 @@ Uygulama, Flask route yapısı üzerinden HTTP isteklerini karşılamaktadır. K
 | `/ogrenci` | GET | Öğrenci panelini görüntüler. |
 | `/akademisyen` | GET | Akademisyen panelini görüntüler. |
 | `/health` | GET | Uygulamanın sağlık durumunu kontrol eder. |
+| `/akademisyen` | POST | Sınav notu kaydeder veya günceller. |
+| `/ogrenci/ders-kaydi/<ders_acilis_id>` | POST | Derse kayıt yapar. |
+| `/ogrenci/ders-kaydi-sil/<ders_kayit_id>` | POST | Ders kaydını iptal eder. |
+| `/admin` | GET | Yönetici panelini görüntüler. |
+| `/admin/kullanici-ekle` | POST | Kullanıcı oluşturur. |
+| `/admin/kullanici-durum/<kullanici_id>` | POST | Hesabı etkinleştirir veya pasifleştirir. |
+| `/admin/ogrenci-profili-ekle` | POST | Öğrenci profili oluşturur. |
+| `/admin/akademisyen-profili-ekle` | POST | Akademisyen profili oluşturur. |
+| `/admin/ders-ekle` | POST | Ders ekler. |
+| `/admin/ders-guncelle/<ders_id>` | POST | Ders bilgilerini günceller. |
+| `/admin/ders-sil/<ders_id>` | POST | Açılışı olmayan dersi siler. |
+| `/admin/ders-acilisi-ekle` | POST | Ders açılışı oluşturur. |
+| `/admin/sinav-ekle` | POST | Sınav oluşturur. |
 
-Yönetici işlemleri ve ders kayıtları için ayrıca rol korumalı Flask uç noktaları bulunmaktadır.
-
-## Mimari Kararlar
+## Mimari Kararlar (ADR)
 
 ### ADR-001: Flask Kullanılması
 
