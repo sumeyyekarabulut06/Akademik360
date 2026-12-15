@@ -108,8 +108,6 @@ Akademik360_Teslim/
 ├── README.md
 ├── SUBMISSION.json
 ├── akademik360.sql
-├── app.py
-├── config.py
 └── requirements.txt
 ```
 
