@@ -2,15 +2,17 @@
 
 ## Test Stratejisi
 
-Akademik360 projesinde uygulamanın temel yapısını, Python kodlarının sözdizimini, kod kalitesini, temel HTTP yanıtlarını ve Docker ortamında çalışmasını doğrulamak amacıyla otomatik ve manuel kontroller kullanılmaktadır.
+Akademik360 projesinde uygulamanın temel yapısını, Python kodlarının sözdizimini, kod kalitesini, temel HTTP yanıtlarını, iş kurallarını ve Docker ortamında çalışmasını doğrulamak amacıyla otomatik ve manuel testler uygulanmıştır.
 
 Test stratejisi beş temel bölümden oluşmaktadır:
 
 1. **Proje yapısı testleri:** Gerekli dosya ve klasörlerin varlığı pytest ile kontrol edilir.
 2. **Sözdizimi kontrolü:** Python dosyaları `compileall` ile kontrol edilir.
 3. **Kod kalite kontrolü:** Ruff kullanılarak kritik kod hataları taranır.
-4. **Uygulama testleri:** Flask test client kullanılarak ana sayfa ve `/health` uç noktası kontrol edilir.
+4. **Uygulama ve iş kuralı testleri:** Flask test client ve pytest kullanılarak HTTP yanıtları, ders kayıt işlemleri, not doğrulamaları ve yetkilendirme kontrolleri test edilir.
 5. **Docker testleri:** Docker imajı oluşturulur, container başlatılır ve uygulamanın sağlık kontrolü gerçekleştirilir.
+
+Bunlara ek olarak öğrenci, akademisyen ve yönetici panellerindeki temel işlemler manuel olarak kontrol edilmiştir.
 
 ## Çalıştırma Komutları
 
@@ -23,7 +25,7 @@ pip install -r requirements.txt
 # Python sözdizimi kontrolü
 python -m compileall -q src tests
 
-# Ruff kod kalite kontrolü
+# Ruff kritik hata kontrolleri
 ruff check src tests --select E9,F63,F7,F82
 
 # Otomatik testleri çalıştırma
@@ -52,16 +54,18 @@ docker rm -f akademik360-test
 | Kontrol | Sonuç |
 |---|---|
 | Python sözdizimi kontrolü | Başarılı |
-| Ruff lint kontrolü | Başarılı |
+| Ruff kritik hata kontrolü | Başarılı |
 | Proje dosyalarının varlığı | Başarılı |
 | Gerekli klasörlerin varlığı | Başarılı |
 | Flask `/health` endpoint testi | Başarılı |
 | Flask ana sayfa testi | Başarılı |
+| Ders kayıt iş kuralları | Başarılı |
+| Not doğrulama kontrolleri | Başarılı |
+| Yetkisiz erişim kontrolü | Başarılı |
 | pytest | 10 test başarılı |
 | Docker imaj oluşturma | Başarılı |
 | Docker container başlatma | Başarılı |
 | Docker üzerinden `/health` kontrolü | Başarılı |
-| Docker başlangıç logları | Başarılı |
 
 ### pytest Çıktısı
 
@@ -69,11 +73,15 @@ docker rm -f akademik360-test
 10 passed in 0.72s
 ```
 
+Testler kapsamında proje dosyalarının ve gerekli klasörlerin varlığı, ana sayfa ve sağlık kontrolü, ders kayıt işlemleri, aynı dersin farklı şubesine tekrar kayıt yapılmasının engellenmesi, kontenjan kontrolü, not sınırları ve yetkisiz erişim gibi senaryolar doğrulanmıştır.
+
 ### Ruff Çıktısı
 
 ```text
 All checks passed!
 ```
+
+Ruff kontrolünde `E9`, `F63`, `F7` ve `F82` hata kategorileri kullanılmıştır. Bu kontrol kritik kod hatalarını hedeflemektedir; tüm stil kurallarını kapsayan tam kapsamlı bir lint denetimi değildir.
 
 ### Docker Sağlık Kontrolü
 
@@ -87,16 +95,28 @@ Docker imajı `akademik360:test` etiketiyle başarıyla oluşturulmuştur. Conta
 
 ### CI/CD Test Sonucu
 
-GitHub Actions üzerinde test iş akışı çalıştırılmış ve ilgili Pull Request için kontroller başarılı olmuştur.
+GitHub Actions üzerinde tanımlanan CI iş akışı başarıyla çalıştırılmıştır.
+
+CI sürecinde aşağıdaki kontroller otomatik olarak gerçekleştirilmiştir:
+
+- Bağımlılıkların kurulması.
+- Python sözdizimi kontrolü (`compileall`).
+- Ruff kritik hata kontrolü.
+- pytest otomatik testlerinin çalıştırılması.
+
+15 Aralık 2026 tarihinde `main` dalındaki güncel commit için GitHub Actions kontrollerinin başarılı olduğu doğrulanmıştır.
 
 ## Bilinen Kısıtlar
 
-- Otomatik testler temel proje yapısını, ders kayıt işlemlerini, not doğrulamasını ve bazı HTTP uç noktalarını kapsamaktadır.
-- Otomatik veritabanı testleri izole bir test veritabanı ortamı gerektirmektedir.
+- Otomatik testler temel proje yapısını, ders kayıt iş kurallarını, not doğrulamasını, yetkilendirmeyi ve bazı HTTP uç noktalarını kapsamaktadır.
+- Otomatik veritabanı testleri izole bir test veritabanı ortamı gerektirdiğinden mevcut test paketi tüm veritabanı işlemlerini bağımsız bir test veritabanında kapsamamaktadır.
 - Docker testi kapsamında imaj oluşturma, container başlatma ve sağlık kontrolü doğrulanmıştır.
+- GitHub Actions CI iş akışı Docker imajı oluşturma ve canlı ortama dağıtım işlemini değil, sözdizimi, lint ve otomatik test kontrollerini gerçekleştirmektedir.
 - Performans ve yük testleri gerçekleştirilmemiştir.
 - Test kapsamı zaman içinde yeni senaryolarla genişletilebilir.
 
 ## Sonuç
 
-Projenin Python sözdizimi, kod kalite kontrolleri, otomatik testleri, Flask sağlık kontrolü ve Docker üzerinde çalışması başarıyla doğrulanmıştır. GitHub Actions CI iş akışında da başarılı test sonucu alınmıştır. Canlı ortamda öğrenci, akademisyen ve yönetici işlemleri ayrıca manuel olarak kontrol edilmiştir.
+Projenin Python sözdizimi, kritik kod kalite kontrolleri, otomatik testleri, Flask sağlık kontrolü ve Docker üzerinde çalışması başarıyla doğrulanmıştır.
+
+GitHub Actions CI iş akışında da başarılı test sonucu alınmıştır. Canlı ortamda öğrenci, akademisyen ve yönetici işlemleri ayrıca manuel olarak kontrol edilmiştir. Böylece uygulamanın temel işlevleri hem otomatik testlerle hem de manuel kontrollerle değerlendirilmiştir.

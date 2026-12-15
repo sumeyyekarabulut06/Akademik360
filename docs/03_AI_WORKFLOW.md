@@ -2,21 +2,15 @@
 
 ## Kullanılan YZ Araçları
 
-Projenin geliştirme, hata ayıklama, dokümantasyon ve test süreçlerinde ChatGPT kullanılmıştır. Türkçe karakter düzeltmeleri, veritabanı tetikleyici hatasının incelenmesi ve belge güncellemeleri için ayrıca Claude (sohbet arayüzü) kullanılmıştır.
+Akademik360 projesinin geliştirme, hata ayıklama, kod inceleme, dokümantasyon ve test süreçlerinde ChatGPT, Claude ve GitHub Copilot kullanılmıştır.
 
-ChatGPT'den aşağıdaki konularda destek alınmıştır:
+**ChatGPT:** Flask uygulamasının geliştirilmesi, modüler yapıya taşınması, ortam değişkenlerinin düzenlenmesi, sağlık kontrolü endpoint'inin eklenmesi, Docker yapılandırması, otomatik testlerin hazırlanması ve GitHub Actions CI sürecinin oluşturulması aşamalarında kullanılmıştır.
 
-- Flask uygulamasının modüler bir yapıya taşınması.
-- Uygulama yapılandırmasının ve ortam değişkenlerinin düzenlenmesi.
-- `/health` sağlık kontrolü uç noktasının eklenmesi.
-- Dockerfile ve Docker çalışma yapılandırmasının hazırlanması.
-- pytest ile temel otomatik testlerin oluşturulması.
-- Ruff ile kod kalite kontrolünün yapılandırılması.
-- GitHub Actions CI iş akışının hazırlanması.
-- Proje dokümantasyonunun oluşturulması.
-- Hata mesajlarının incelenmesi ve çözüm önerilerinin değerlendirilmesi.
+**Claude:** Türkçe karakter sorunlarının incelenmesi, veritabanı tetikleyicilerindeki hataların değerlendirilmesi ve dokümantasyon düzenlemelerinde yardımcı araç olarak kullanılmıştır.
 
-YZ çıktıları doğrudan ve kontrol edilmeden kabul edilmemiş; öneriler proje kodu, gereksinimler ve test sonuçları dikkate alınarak değerlendirilmiştir.
+**GitHub Copilot:** Kodlama sürecinde kod önerileri ve geliştirme sırasında yardımcı kod tamamlama desteği için kullanılmıştır.
+
+YZ araçlarının ürettiği kod ve öneriler doğrudan, kontrol edilmeden kabul edilmemiştir. Öneriler proje gereksinimleri, mevcut kaynak kod, veritabanı yapısı ve test sonuçları dikkate alınarak değerlendirilmiştir. Nihai kararlar ve kod değişiklikleri geliştirici kontrolünde gerçekleştirilmiştir.
 
 ## Başarılı Prompt Örnekleri
 
@@ -66,13 +60,13 @@ Hatanın nedeni, `except mysql.connector.Error as hata:` bloğunda tanımlanan `
 
 Oluşturulan temel proje testleri çalıştırılmış ve dosya yapısı ile gerekli klasörlerin varlığı doğrulanmıştır.
 
-**İnsan müdahalesi:** Test çıktıları incelenmiş, başarılı ve başarısız kontroller değerlendirilmiştir.
+**İnsan müdahalesi:** Test çıktıları incelenmiş, başarılı ve başarısız kontroller değerlendirilmiştir. Testlerin yalnızca başarılı sonuç vermesi değil, uygulamanın gerçek iş kurallarını doğru şekilde kontrol etmesi de dikkate alınmıştır.
 
 ### 3. Mimari ve Dokümantasyon Kontrolü
 
 YZ tarafından oluşturulan mimari ve dokümantasyon önerilerinin mevcut uygulamayla uyumlu olması gerektiği dikkate alınmıştır.
 
-**İnsan müdahalesi:** Proje dosyaları, veritabanı yapısı ve gerçek uygulama davranışları esas alınarak belgelerin doğrulanması planlanmıştır.
+**İnsan müdahalesi:** Proje dosyaları, veritabanı yapısı, gerçek uygulama davranışları ve test sonuçları esas alınarak belgeler kontrol edilmiştir. Kodda bulunmayan özelliklerin dokümana eklenmemesine dikkat edilmiştir.
 
 ### 4. Yanlış Dosyanın Kontrol Edilmesi (Claude)
 
@@ -86,6 +80,12 @@ Tablo adlarıyla ilgili önceki düzeltme uygulama kodunu kapsamış, veritaban�
 
 **Tespit ve düzeltme:** Geçici bir veritabanında hata yeniden üretilmiş, SQL dosyaları düzeltilmiş, canlı veritabanında düzeltme betiği çalıştırılmış ve canlı sitede işlemler denenmiştir.
 
+## Yapay Zekânın Geliştirme Sürecine Katkısı
+
+Yapay zekâ araçları özellikle başlangıç kodlarının oluşturulması, hata mesajlarının yorumlanması, test senaryolarının hazırlanması ve dokümantasyonun düzenlenmesi aşamalarında geliştirme sürecini hızlandırmıştır.
+
+Tekrarlayan yapılandırma işlemleri için örnek kodlar hazırlanmış, olası hata nedenleri daha hızlı değerlendirilmiş ve geliştiricinin doğrudan test ve doğrulamaya odaklanması sağlanmıştır. Böylece araştırma ve ilk taslak oluşturma aşamalarındaki iş yükü azaltılmıştır.
+
 ## Genel Değerlendirme
 
-ChatGPT ve Claude, geliştirme sürecinde yardımcı bir araç olarak kullanılmıştır. Nihai kod değişiklikleri, testlerin çalıştırılması, hata çıktılarının incelenmesi ve proje kararlarının verilmesi geliştirici kontrolünde gerçekleştirilmiştir.
+ChatGPT, Claude ve GitHub Copilot geliştirme sürecinde yardımcı araçlar olarak kullanılmıştır. Bu araçlar geliştirme sürecini desteklemiş olsa da nihai kod değişiklikleri, testlerin çalıştırılması, hata çıktılarının incelenmesi ve proje kararlarının verilmesi geliştirici kontrolünde gerçekleştirilmiştir.
