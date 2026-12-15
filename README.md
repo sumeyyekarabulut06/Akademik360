@@ -23,10 +23,12 @@ Sistem; öğrenci, akademisyen ve yönetici rollerine göre farklı işlemler su
 - Gunicorn
 - Docker
 - GitHub Actions
+- Railway
 
 ## Kullanıcı Rolleri
 
 ### Öğrenci
+
 - Kişisel akademik bilgilerini görüntüleme
 - Ders kayıt ve iptal işlemleri
 - Sınav notlarını görüntüleme
@@ -34,11 +36,13 @@ Sistem; öğrenci, akademisyen ve yönetici rollerine göre farklı işlemler su
 - GANO ve akademik istatistiklerini görüntüleme
 
 ### Akademisyen
+
 - Sorumlu olduğu dersleri görüntüleme
 - Derslerine kayıtlı öğrencileri inceleme
 - Sınav notu girme ve güncelleme
 
 ### Yönetici
+
 - Kullanıcı oluşturma ve hesap yönetimi
 - Öğrenci ve akademisyen profillerini yönetme
 - Ders, dönem ve ders açılışlarını yönetme
@@ -84,9 +88,19 @@ Akademik360_Teslim/
 │   ├── app.py
 │   └── config.py
 ├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── script.js
 ├── templates/
+│   ├── academic_dashboard.html
+│   ├── admin_dashboard.html
+│   ├── login.html
+│   └── student_dashboard.html
 ├── tests/
+│   ├── test_ders_ve_not.py
 │   └── test_project.py
+├── .dockerignore
 ├── .env.example
 ├── .gitignore
 ├── AGENTS.md
@@ -94,6 +108,8 @@ Akademik360_Teslim/
 ├── README.md
 ├── SUBMISSION.json
 ├── akademik360.sql
+├── app.py
+├── config.py
 └── requirements.txt
 ```
 
