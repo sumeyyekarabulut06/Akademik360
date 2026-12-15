@@ -73,8 +73,8 @@ class SahteBaglanti:
 def istemci(monkeypatch):
     monkeypatch.setitem(app_module.app.config, "TESTING", True)
     monkeypatch.setitem(app_module.app.config, "WTF_CSRF_ENABLED", False)
+    monkeypatch.setitem(app_module.app.config, "SECRET_KEY", "test-secret-key")
     return app_module.app.test_client()
-
 
 def sahte_baglantiyi_kur(monkeypatch, baglanti):
     cagri_sayisi = 0
