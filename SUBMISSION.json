@@ -1,9 +1,10 @@
+
 {
   "project_name": "Akademik360 - Üniversite Akademik Yönetim ve Analiz Sistemi",
   "live_url": "https://akademik360-production.up.railway.app",
   "health_endpoint": "https://akademik360-production.up.railway.app/health",
   "repo_url": "https://github.com/sumeyyekarabulut06/Akademik360",
-  "ci_run_url": "",
+  "ci_run_url": "https://github.com/sumeyyekarabulut06/Akademik360/actions/runs/49378364157",
   "demo_video_url": "",
   "demo_timestamps": {
     "live_product_walkthrough": "",
@@ -21,7 +22,8 @@
   ],
   "ai_tools_used": [
     "ChatGPT",
-    "Claude"
+    "Claude",
+    "GitHub Copilot"
   ],
   "team_members": [
     {

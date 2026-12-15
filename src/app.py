@@ -914,7 +914,9 @@ def akademisyen_paneli():
             "login.html",
             hata="Akademisyen paneli yüklenirken bir veritabanı hatası oluştu."
         ), 500
-
+    finally:
+        imlec.close()
+        baglanti.close()
 @app.route("/admin/sinav-ekle", methods=["POST"])
 @rol_gerekli(["Admin"])
 def sinav_ekle():
