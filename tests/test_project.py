@@ -9,8 +9,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 def test_required_project_files_exist():
     """Teslim için gerekli temel proje dosyaları mevcut olmalı."""
     required_files = [
-        "app.py",
-        "config.py",
+        "src/app.py",
+        "src/config.py",
         "requirements.txt",
         ".env.example",
         "README.md",
