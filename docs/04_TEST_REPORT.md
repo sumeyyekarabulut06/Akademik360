@@ -62,7 +62,7 @@ docker rm -f akademik360-test
 | Ders kayıt iş kuralları | Başarılı |
 | Not doğrulama kontrolleri | Başarılı |
 | Yetkisiz erişim kontrolü | Başarılı |
-| pytest | 10 test başarılı |
+| pytest | 15 test başarılı |
 | Docker imaj oluşturma | Başarılı |
 | Docker container başlatma | Başarılı |
 | Docker üzerinden `/health` kontrolü | Başarılı |
@@ -70,10 +70,10 @@ docker rm -f akademik360-test
 ### pytest Çıktısı
 
 ```text
-10 passed in 0.72s
+15 passed in 0.30s
 ```
 
-Testler kapsamında proje dosyalarının ve gerekli klasörlerin varlığı, ana sayfa ve sağlık kontrolü, ders kayıt işlemleri, aynı dersin farklı şubesine tekrar kayıt yapılmasının engellenmesi, kontenjan kontrolü, not sınırları ve yetkisiz erişim gibi senaryolar doğrulanmıştır.
+Testler kapsamında proje dosyalarının ve gerekli klasörlerin varlığı, ana sayfa ve sağlık kontrolü, ders kayıt işlemleri, aynı derse tekrar kayıt ve aynı dersin başka bir şubesine kayıt yapılmasının engellenmesi, iptal edilmiş bir kaydın yeniden etkinleştirilmesi, kontenjan kontrolü, geçerli ve sınır (0 ve 100) notların kaydedilmesi, 0–100 aralığı dışındaki notların reddedilmesi ve yetkisiz erişim senaryoları doğrulanmıştır. Ders ve not testleri gerçek veritabanı yerine sahte (mock) bir veritabanı bağlantısı kullanır; testlerin iş kurallarındaki sınır hatalarını yakaladığı, koda bilinçli olarak hata eklenerek de denenmiştir.
 
 ### Ruff Çıktısı
 
@@ -109,7 +109,7 @@ CI sürecinde aşağıdaki kontroller otomatik olarak gerçekleştirilmiştir:
 ## Bilinen Kısıtlar
 
 - Otomatik testler temel proje yapısını, ders kayıt iş kurallarını, not doğrulamasını, yetkilendirmeyi ve bazı HTTP uç noktalarını kapsamaktadır.
-- Otomatik veritabanı testleri izole bir test veritabanı ortamı gerektirdiğinden mevcut test paketi tüm veritabanı işlemlerini bağımsız bir test veritabanında kapsamamaktadır.
+- Ders ve not testleri gerçek veritabanı yerine sahte bağlantı kullanmaktadır. SQL sorguları ve MySQL tetikleyicileri izole bir test veritabanında otomatik olarak sınanmamıştır. Tetikleyicilerdeki tablo adı büyük-küçük harf hatası bu nedenle ancak canlı ortamda fark edilmiştir.
 - Docker testi kapsamında imaj oluşturma, container başlatma ve sağlık kontrolü doğrulanmıştır.
 - GitHub Actions CI iş akışı Docker imajı oluşturma ve canlı ortama dağıtım işlemini değil, sözdizimi, lint ve otomatik test kontrollerini gerçekleştirmektedir.
 - Performans ve yük testleri gerçekleştirilmemiştir.
